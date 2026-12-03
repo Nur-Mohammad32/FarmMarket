@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title description">
+  <title id="title">Illustrative grade A tomato reference</title>
+  <desc id="description">A clean tomato illustration on a pale green background, shown as a demo grade reference.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f6f7e9"/>
+      <stop offset="1" stop-color="#dfe9d5"/>
+    </linearGradient>
+    <radialGradient id="tomato" cx=".35" cy=".28" r=".75">
+      <stop offset="0" stop-color="#ff8668"/>
+      <stop offset=".6" stop-color="#e74c39"/>
+      <stop offset="1" stop-color="#a92f2a"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="420" rx="26" fill="url(#background)"/>
+  <path d="M88 313c97-48 141-44 232-15s137 25 233-11" fill="none" stroke="#bfd0b5" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="320" cy="326" rx="150" ry="23" fill="#9db18f" opacity=".25"/>
+  <path d="M320 99c-18-29-47-37-72-34 7 27 27 46 61 48-38-5-67 9-82 36 31 8 62-2 91-25-25 34-28 69-11 99 24-19 35-49 32-87 5 38 24 65 54 78 10-31 2-63-25-96 30 23 62 30 92 18-17-28-47-40-86-35 31-11 50-32 54-62-29 0-53 15-72 47-8 13-27 13-36-1z" fill="#397649" stroke="#2d613a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M320 122c-70-1-127 46-139 116-12 68 40 122 139 126 100-4 151-58 139-126-12-70-69-117-139-116z" fill="url(#tomato)" stroke="#b84232" stroke-width="6"/>
+  <path d="M239 171c-25 21-40 50-41 80" fill="none" stroke="#ffb19a" stroke-width="13" stroke-linecap="round" opacity=".65"/>
+  <circle cx="424" cy="267" r="8" fill="#8f302a" opacity=".32"/>
+  <circle cx="391" cy="315" r="5" fill="#8f302a" opacity=".25"/>
+  <rect x="34" y="28" width="172" height="34" rx="17" fill="#fff" opacity=".84"/>
+  <text x="120" y="50" fill="#315c3a" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">DEMO GRADE REFERENCE</text>
+</svg>

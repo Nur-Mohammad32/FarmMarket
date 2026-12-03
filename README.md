@@ -1,0 +1,70 @@
+# ফার্মমার্কেট
+
+**From harvest to fair price.** A responsive, browser-based farm-to-market decision-support app for comparing market prices, buyer offers and selling costs before deciding where and when to sell.
+
+The app runs entirely in the browser. There is no backend, database server, authentication service, SMS, or payment service. Profile and activity data are stored in the browser's `localStorage` on the current device.
+
+## Get started
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
+
+To create a production build and preview it locally:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Farmer onboarding
+
+New users create a local profile with their name and Bangladesh mobile number, then choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional.
+
+The phone number is not sent anywhere and is not verified. This is not an account or sign-in system. Clearing this browser's site data clears the saved profile and activity.
+
+## Features
+
+- Farmer dashboard, harvest listings and crop planner.
+- Market price history and net-proceeds comparisons.
+- Buyer offers, negotiation and farmer-confirmed workflows.
+- Group selling, transport estimates, storage and collection-centre listings.
+- Sales records, payment tracking and CSV export.
+- Sell-or-wait and glut alerts, buyer payment-history badges, grade references, and Bangla SMS previews.
+- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and Bangla voice questions where browser speech recognition is supported.
+- English/Bangla interface toggle.
+- Responsive layouts and browser-local data persistence.
+
+Prices, buyers, providers, facilities and offline weather are local reference records, not live market data. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. Browser speech recognition uses the Web Speech API (`bn-BD`) where available; availability and transcription quality vary, and some browsers may send audio to their speech service. Review the transcript before submitting it.
+
+## Project structure
+
+- `src/` — React application, pages, components and browser-local data workflows.
+- `src/data/seed.js` — local reference records for prices, offers and workflows.
+- `src/data/locations.json` — bilingual Bangladesh division, district and upazila reference data.
+- `src/api.js` — frontend-only state and workflow helpers; mutations persist to `localStorage`.
+
+The administrative location reference data is from [Open Admin Data's Bangladesh administrative divisions dataset](https://github.com/open-admin-data/bangladesh-administrative-divisions), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Tools and AI used
+
+- **AI-assisted work:** GitHub Copilot was used to implement and review application features. Matching, price-review and receipt behavior use fixed rule-based examples, not live AI features.
+- **Application libraries:** React, React DOM and Lucide React.
+- **Build and quality tools:** Vite, `@vitejs/plugin-react`, ESLint, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `@eslint/js` and `globals`.
+- **Dataset:** Open Admin Data's Bangladesh administrative divisions dataset, used by `src/data/locations.json` (CC BY 4.0).
+- **Local reference data:** Prices, offers, weather, payment history and other market records in `src/data/seed.js` are examples, not live market data; no external market-price dataset is included.
+
+Before submission, add any other AI tools used by the team to write project code, text or data.
+
+## Quality checks
+
+```bash
+npm test
+npm run lint
+npm run build
+```
