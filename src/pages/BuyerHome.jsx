@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, CalendarDays, Clock3, Handshake, MapPin, Package, Search, Sparkles, WalletCards } from 'lucide-react';
 import { useApp } from '../context';
 import { Badge, Button, Card, Empty, Notice, PageHeader, SectionTitle } from '../components/UI';
-import { cropEmoji, daysUntil, kg, localizeMessage, money, shortDate, statusLabel } from '../utils';
+import { cropEmoji, daysUntil, kg, localizeMessage, money, shortDate } from '../utils';
 
 function listingReason(listing, interests, bn) {
   if (interests.some((crop) => crop.toLowerCase() === listing.crop.toLowerCase())) {
@@ -17,7 +17,7 @@ function listingReason(listing, interests, bn) {
 export default function BuyerHome() {
   const { data, language, navigate } = useApp();
   const bn = language === 'bn';
-  const interests = data.farmer.mainCrops || [];
+  const interests = useMemo(() => data.farmer.mainCrops || [], [data.farmer.mainCrops]);
   const myOffers = useMemo(() => data.offers
     .filter((offer) => offer.createdByRole === 'buyer' && offer.createdById === data.farmer.id)
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt)), [data.offers, data.farmer.id]);
