@@ -82,6 +82,12 @@ const messagesBn = {
   'Buyer, crop, price and minimum quantity are required.': 'ক্রেতা, ফসল, দাম ও সর্বনিম্ন পরিমাণ দিতে হবে।',
   'Buyer, crop, quantity and price are required.': 'ক্রেতা, ফসল, পরিমাণ ও দাম দিতে হবে।',
   'Offer not found.': 'অফারটি পাওয়া যায়নি।',
+  'Choose a valid profile type.': 'সঠিক প্রোফাইলের ধরন নির্বাচন করুন।',
+  'You can only withdraw offers created by this buyer profile.': 'এই ক্রেতা প্রোফাইল থেকে তৈরি প্রস্তাবই প্রত্যাহার করতে পারবেন।',
+  'Only active or negotiating offers can be withdrawn.': 'শুধু সক্রিয় বা আলোচনাধীন প্রস্তাব প্রত্যাহার করা যাবে।',
+  'Maximum quantity must be at least the minimum quantity.': 'সর্বোচ্চ পরিমাণ সর্বনিম্ন পরিমাণের সমান বা বেশি হতে হবে।',
+  'The offer crop must match the selected listing.': 'প্রস্তাবের ফসল নির্বাচিত তালিকার ফসলের সঙ্গে মিলতে হবে।',
+  'Offer quantity cannot exceed the selected listing quantity.': 'প্রস্তাবের পরিমাণ নির্বাচিত তালিকার পরিমাণের বেশি হতে পারবে না।',
   'Enter a valid proposed price.': 'বৈধ প্রস্তাবিত দাম লিখুন।',
   'Explicit farmer confirmation is required.': 'কৃষকের স্পষ্ট সম্মতি প্রয়োজন।',
   'A matching crop listing is required.': 'মিল থাকা ফসলের তালিকা প্রয়োজন।',
@@ -161,7 +167,7 @@ export const cropEmoji = (crop = '') => ({
   tomato: '🍅', potato: '🥔', onion: '🧅', rice: '🌾', mango: '🥭', banana: '🍌'
 }[crop.toLowerCase()] || '🌱');
 const statusLabelsBn = {
-  active: 'সক্রিয়', accepted: 'গৃহীত', available: 'উপলভ্য', declined: 'প্রত্যাখ্যাত',
+  active: 'সক্রিয়', accepted: 'গৃহীত', available: 'উপলভ্য', declined: 'প্রত্যাখ্যাত', withdrawn: 'প্রত্যাহার করা হয়েছে',
   'confirmed-by-farmer': 'কৃষক নিশ্চিত করেছেন', forming: 'গঠনাধীন', 'farm-gate': 'খামারদর', negotiating: 'দর-কষাকষি চলছে',
   'needs-review': 'পর্যালোচনা প্রয়োজন', 'submitted-for-review': 'পর্যালোচনার জন্য জমা হয়েছে', paid: 'পরিশোধিত', partial: 'আংশিক পরিশোধিত',
   pending: 'অপেক্ষমাণ', planned: 'পরিকল্পিত', retail: 'খুচরা', standard: 'সাধারণ',

@@ -12,8 +12,9 @@ globalThis.localStorage = {
 const { DEMO_RECEIPT_TEXT } = await import('./data/seed.js');
 const { api } = await import('./api.js');
 
-test('prototype validation messages support Bangla and English', () => {
+test('prototype validation messages support Bangla and English', async () => {
   const message = 'Crop, market and a positive price are required.';
+  assert.equal((await api.bootstrap()).role, 'farmer');
   assert.equal(localizeMessage('bn', message), 'ফসল, বাজার ও শূন্যের বেশি দাম দিতে হবে।');
   assert.equal(localizeMessage('en', message), message);
 });
@@ -125,6 +126,27 @@ test('submitted prices are labelled for review without running anomaly scoring',
   assert.match(price.anomaly.message, /No anomaly analysis is run/);
 });
 
+test('buyer offers can store a bounded grade reference image and deduction rule', async () => {
+  await api.reset();
+  const offer = await api.create('offers', {
+    buyerName: 'Local Buyer',
+    crop: 'Tomato',
+    pricePerKg: 28,
+    minQuantityKg: 100,
+    gradePhotoUrl: 'data:image/png;base64,aGVsbG8=',
+    deductionRule: 'Over 5% damaged: Tk 2/kg less'
+  });
+  assert.equal(offer.gradePhotoUrl, 'data:image/png;base64,aGVsbG8=');
+  assert.equal(offer.deductionRule, 'Over 5% damaged: Tk 2/kg less');
+  await assert.rejects(api.create('offers', {
+    buyerName: 'Invalid Image Buyer',
+    crop: 'Tomato',
+    pricePerKg: 28,
+    minQuantityKg: 100,
+    gradePhotoUrl: 'https://example.com/image.png'
+  }), /Grade image must be JPEG, PNG or WebP/);
+});
+
 test('receipt extraction only returns the fixed result for the supplied sample', async () => {
   await api.reset();
   const result = await api.extract(DEMO_RECEIPT_TEXT);
@@ -220,4 +242,46 @@ test('offer, group and transport confirmations update local prototype data', asy
   assert.equal(saved.groups[0].members.find((member) => member.isYou).consent, 'accepted');
   assert.equal(saved.transportRequests[0].status, 'confirmed-by-farmer');
   assert.ok(storage.has('farmmarket-workspace-v1'));
+});
+
+test('buyer profiles persist their role and can create and withdraw listing-specific offers', async () => {
+  await api.reset();
+  await api.setRole('farmer');
+  const profile = await api.register({
+    role: 'buyer',
+    name: 'Local Buyer',
+    phone: '01712345678',
+    division: 'Dhaka',
+    district: 'Dhaka',
+    upazila: 'Dhamrai',
+    village: 'Dhamrai'
+  });
+  assert.equal(profile.role, 'buyer');
+
+  const listing = profile.listings.find((item) => item.id === 'listing-tomato');
+  const offer = await api.create('offers', {
+    buyerName: profile.farmer.name,
+    crop: listing.crop,
+    pricePerKg: 32,
+    minQuantityKg: 100,
+    maxQuantityKg: 300,
+    sellerListingId: listing.id
+  });
+  assert.equal(offer.createdById, profile.farmer.id);
+  assert.equal(offer.createdByRole, 'buyer');
+  assert.equal(offer.sellerListingId, listing.id);
+  await assert.rejects(api.create('offers', {
+    buyerName: 'Local Buyer',
+    crop: listing.crop,
+    pricePerKg: 32,
+    minQuantityKg: 100,
+    maxQuantityKg: listing.quantityKg + 1,
+    sellerListingId: listing.id
+  }), /Offer quantity cannot exceed/);
+
+  await api.action('offer:withdraw', offer.id);
+  assert.equal((await api.bootstrap()).offers.find((item) => item.id === offer.id).status, 'withdrawn');
+  await api.reset();
+  assert.equal((await api.bootstrap()).role, 'buyer');
+  await api.setRole('farmer');
 });

@@ -15,6 +15,7 @@ const perKg = (price) => number(price.price) / (price.unit === 'maund' ? 40 : 1)
 const NO_DEMO_MATCH = { score: 0, reasons: ['No illustrative match score is available for this offer.'] };
 
 function normalizeStoredCopy(db) {
+  if (!['farmer', 'buyer'].includes(db.role)) db.role = 'farmer';
   const replace = (value, replacements) => replacements[value] || value;
   const sourceNames = {
     'Jashore market committee (demo)': 'Jashore market committee',
@@ -199,16 +200,35 @@ function createOffer(body) {
   if (!clean(body.buyerName) || !clean(body.crop) || number(body.pricePerKg) <= 0 || number(body.minQuantityKg) <= 0) {
     throw new Error('Buyer, crop, price and minimum quantity are required.');
   }
+  const minQuantityKg = number(body.minQuantityKg);
+  const maxQuantityKg = number(body.maxQuantityKg, minQuantityKg * 3);
+  if (maxQuantityKg < minQuantityKg) throw new Error('Maximum quantity must be at least the minimum quantity.');
+  const targetListing = body.sellerListingId
+    ? db.listings.find((listing) => listing.id === body.sellerListingId)
+    : null;
+  if (body.sellerListingId && !targetListing) throw new Error('Listing not found.');
+  if (targetListing && targetListing.crop.toLowerCase() !== clean(body.crop).toLowerCase()) {
+    throw new Error('The offer crop must match the selected listing.');
+  }
+  if (targetListing && maxQuantityKg > number(targetListing.quantityKg)) {
+    throw new Error('Offer quantity cannot exceed the selected listing quantity.');
+  }
+  const gradePhotoUrl = String(body.gradePhotoUrl ?? '').trim();
+  if (gradePhotoUrl && (gradePhotoUrl.length > 700000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(gradePhotoUrl))) {
+    throw new Error('Grade image must be JPEG, PNG or WebP and no larger than 512 KB.');
+  }
   const offer = {
     id: makeId('offer'), buyerId: makeId('buyer'), buyerName: clean(body.buyerName, 120),
+    createdById: db.farmer.id, createdByRole: db.role, sellerListingId: targetListing?.id || '',
     buyerType: clean(body.buyerType, 100) || 'Independent buyer', crop: clean(body.crop, 60),
     variety: clean(body.variety, 60) || 'Any', grade: clean(body.grade, 20) || 'Standard',
-    minQuantityKg: number(body.minQuantityKg), maxQuantityKg: number(body.maxQuantityKg, number(body.minQuantityKg) * 3),
+    minQuantityKg, maxQuantityKg,
     pricePerKg: number(body.pricePerKg), collectionLocation: clean(body.collectionLocation, 180) || 'To be agreed',
     transportBy: body.transportBy === 'farmer' ? 'farmer' : 'buyer', distanceKm: number(body.distanceKm, 10),
     paymentMethod: clean(body.paymentMethod, 80) || 'To be agreed',
     paymentTimeline: clean(body.paymentTimeline, 140) || 'To be agreed', validUntil: clean(body.validUntil, 10),
     conditions: clean(body.conditions, 600) || 'Final terms require confirmation by both parties.',
+    gradePhotoUrl, deductionRule: clean(body.deductionRule, 500),
     status: 'active', verified: false, createdAt: new Date().toISOString()
   };
   db.offers.unshift(offer);
@@ -260,6 +280,15 @@ function action(actionType, id, body = {}) {
     const offer = db.offers.find((item) => item.id === id);
     if (!offer) throw new Error('Offer not found.');
     if (actionType === 'offer:decline') offer.status = 'declined';
+    else if (actionType === 'offer:withdraw') {
+      if (db.role !== 'buyer' || offer.createdById !== db.farmer.id) {
+        throw new Error('You can only withdraw offers created by this buyer profile.');
+      }
+      if (!['active', 'negotiating'].includes(offer.status)) {
+        throw new Error('Only active or negotiating offers can be withdrawn.');
+      }
+      offer.status = 'withdrawn';
+    }
     else if (actionType === 'offer:negotiate') {
       const proposedPrice = number(body.proposedPrice);
       if (proposedPrice <= 0) throw new Error('Enter a valid proposed price.');
@@ -403,6 +432,7 @@ function register(profile) {
     mainCrops: Array.isArray(profile.mainCrops) ? profile.mainCrops.map((crop) => clean(crop, 40)).filter(Boolean) : [],
     onboardingComplete: true
   };
+  db.role = profile.role === 'buyer' ? 'buyer' : 'farmer';
   personalizeDemoData(db);
   saveDatabase();
   return bootstrap();
@@ -411,6 +441,13 @@ function register(profile) {
 export const api = {
   bootstrap: async () => bootstrap(),
   register: async (profile) => register(profile),
+  setRole: async (role) => {
+    if (!['farmer', 'buyer'].includes(role)) throw new Error('Choose a valid profile type.');
+    const db = getDatabase();
+    db.role = role;
+    saveDatabase();
+    return bootstrap();
+  },
   weather: async (location) => {
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
@@ -500,8 +537,10 @@ export const api = {
   exportSales,
   reset: async () => {
     const farmer = clone(getDatabase().farmer);
+    const role = getDatabase().role;
     database = createSeed();
     database.farmer = farmer;
+    database.role = role;
     personalizeDemoData(database);
     saveDatabase();
     return { ok: true };

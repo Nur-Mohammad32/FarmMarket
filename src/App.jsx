@@ -11,6 +11,7 @@ import Harvest from './pages/Harvest';
 import Compare from './pages/Compare';
 import Prices from './pages/Prices';
 import Buyers from './pages/Buyers';
+import BuyerDashboard from './pages/BuyerDashboard';
 import Groups from './pages/Groups';
 import { Transport, Planner, Storage } from './pages/Operations';
 import Records from './pages/Records';
@@ -18,7 +19,7 @@ import Inputs from './pages/Inputs';
 import Sahayak from './pages/Sahayak';
 import Onboarding from './pages/Onboarding';
 
-const pages = { dashboard: Dashboard, harvest: Harvest, compare: Compare, prices: Prices, buyers: Buyers, groups: Groups, transport: Transport, planner: Planner, storage: Storage, records: Records, inputs: Inputs, sahayak: Sahayak, help: HelpPage };
+const pages = { dashboard: Dashboard, harvest: Harvest, compare: Compare, prices: Prices, buyers: Buyers, 'buyer-dashboard': BuyerDashboard, groups: Groups, transport: Transport, planner: Planner, storage: Storage, records: Records, inputs: Inputs, sahayak: Sahayak, help: HelpPage };
 const validPage = (value) => pages[value] ? value : 'dashboard';
 
 export default function App() {
@@ -84,17 +85,40 @@ export default function App() {
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }, []);
 
+  const switchRole = useCallback(async (nextRole) => {
+    try {
+      const next = await api.setRole(nextRole);
+      setData(next);
+      const destination = nextRole === 'buyer' ? 'buyer-dashboard' : 'dashboard';
+      setPage(destination);
+      setPageParams({});
+      setMobileOpen(false);
+      window.history.pushState(null, '', `#${destination}`);
+      toast(language === 'bn'
+        ? nextRole === 'buyer' ? 'ক্রেতা মোডে পরিবর্তন করা হয়েছে' : 'কৃষক মোডে পরিবর্তন করা হয়েছে'
+        : nextRole === 'buyer' ? 'Switched to buyer mode' : 'Switched to farmer mode', 'success');
+    } catch (switchError) {
+      toast(switchError.message, 'error');
+    }
+  }, [language, toast]);
+
   const apiAction = useCallback(async (action, id, body = {}) => api.action(action, id, body), []);
   const apiReset = useCallback(async () => { await api.reset(); const next = await refresh(); const forecast = await api.weather(next.farmer.location); setWeather(forecast); }, [refresh]);
 
-  const context = useMemo(() => ({ data, weather, loading, page, pageParams, language, modal, setModal, navigate, setLanguage, refresh, toast, apiAction, apiReset, setMobileOpen }), [data, weather, loading, page, pageParams, language, modal, navigate, refresh, toast, apiAction, apiReset, setMobileOpen]);
+  const visiblePage = data?.role === 'buyer'
+    ? (page === 'help' ? 'help' : 'buyer-dashboard')
+    : page === 'buyer-dashboard' ? 'dashboard' : page;
+  const context = useMemo(() => ({ data, weather, loading, page: visiblePage, pageParams, language, modal, setModal, navigate, setLanguage, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole }), [data, weather, loading, visiblePage, pageParams, language, modal, navigate, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole]);
   if (loading) return <Skeleton language={language} />;
   if (error || !data) return <div className="loading-screen" lang={language}><div className="loading-logo">F</div><h2>{language === 'bn' ? 'আপনার খামারের তথ্য লোড করা যায়নি' : 'We couldn’t load your farm data'}</h2><p>{error ? localizeMessage(language, error) : language === 'bn' ? 'অনুগ্রহ করে পৃষ্ঠাটি রিলোড করে আবার চেষ্টা করুন।' : 'Please reload and try again.'}</p><button className="btn btn-primary" onClick={() => window.location.reload()}>{language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again'}</button></div>;
   if (!data.farmer.onboardingComplete) return <Onboarding language={language} setLanguage={setLanguage} onComplete={(profile) => {
     setData(profile);
+    const destination = profile.role === 'buyer' ? 'buyer-dashboard' : 'dashboard';
+    setPage(destination);
+    window.history.replaceState(null, '', `#${destination}`);
     api.weather(profile.farmer.location).then(setWeather).catch((err) => setError(err.message));
   }} />;
-  const Page = pages[page] || Dashboard;
+  const Page = pages[visiblePage] || Dashboard;
 
   return <AppContext.Provider value={context}>
     <div className="app-shell" lang={language}>

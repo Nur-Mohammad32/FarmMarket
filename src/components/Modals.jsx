@@ -94,7 +94,20 @@ const bnCopy = {
   'Within 24 hours of collection': 'পণ্য সংগ্রহের ২৪ ঘণ্টার মধ্যে',
   'Quality conditions & possible deductions': 'গুণমানের শর্ত ও সম্ভাব্য কর্তন',
   'State final weight, damage limits, packaging or other conditions': 'চূড়ান্ত ওজন, ক্ষতির সীমা, প্যাকেজিং বা অন্যান্য শর্ত লিখুন',
+  'Buyer’s grade reference photo': 'ক্রেতার মানের রেফারেন্স ছবি',
+  'Choose a JPEG, PNG or WebP image up to 512 KB. It stays in this browser.': '৫১২ কেবির মধ্যে JPEG, PNG বা WebP ছবি বেছে নিন। এটি এই ব্রাউজারেই থাকবে।',
+  'Image must be JPEG, PNG or WebP and no larger than 512 KB.': 'ছবিটি JPEG, PNG বা WebP হতে হবে এবং ৫১২ কেবির বেশি হওয়া যাবে না।',
+  'Could not read the selected image. Please choose another file.': 'নির্বাচিত ছবিটি পড়া যায়নি। অন্য ছবি বেছে নিন।',
+  'Remove photo': 'ছবি সরান',
+  'Deduction rule (optional)': 'কর্তনের নিয়ম (ঐচ্ছিক)',
+  'e.g. Over 5% damaged → Tk 2/kg less': 'উদাহরণ: ৫% এর বেশি ক্ষতি হলে প্রতি কেজিতে ২ টাকা কম',
+  'Reference photo preview': 'রেফারেন্স ছবির পূর্বরূপ',
+  'Reference photo; inspect the actual lot together before agreeing.': 'রেফারেন্স ছবি; সম্মতির আগে আসল পণ্য একসঙ্গে পরীক্ষা করুন।',
   'Buyer offer published as unverified': 'ক্রেতার প্রস্তাব যাচাই না করা হিসেবে প্রকাশিত হয়েছে',
+  'Make an offer to this farmer': 'এই কৃষককে প্রস্তাব দিন',
+  'This offer is saved in this browser and will not be sent to another user.': 'এই প্রস্তাব এই ব্রাউজারেই সংরক্ষিত হবে, অন্য ব্যবহারকারীর কাছে পাঠানো হবে না।',
+  'Offer saved locally; it was not sent to another user.': 'প্রস্তাবটি এই ব্রাউজারে সংরক্ষিত হয়েছে; অন্য ব্যবহারকারীর কাছে পাঠানো হয়নি।',
+  'Save offer': 'প্রস্তাব সংরক্ষণ করুন',
   'Negotiate offer terms': 'প্রস্তাবের শর্ত নিয়ে আলোচনা করুন',
   'Current offer': 'বর্তমান প্রস্তাব',
   'Your proposal': 'আপনার প্রস্তাব',
@@ -221,6 +234,9 @@ const bnCopy = {
   'Crop, a positive quantity and availability date are required.': 'ফসল, শূন্যের বেশি পরিমাণ এবং প্রাপ্যতার তারিখ দিতে হবে।',
   'Group name, crop and target quantity are required.': 'দলের নাম, ফসল ও লক্ষ্যমাত্রার পরিমাণ দিতে হবে।',
   'Listing not found.': 'তালিকাটি পাওয়া যায়নি।',
+  'Maximum quantity must be at least the minimum quantity.': 'সর্বোচ্চ পরিমাণ সর্বনিম্ন পরিমাণের সমান বা বেশি হতে হবে।',
+  'The offer crop must match the selected listing.': 'প্রস্তাবের ফসল নির্বাচিত তালিকার ফসলের সঙ্গে মিলতে হবে।',
+  'Offer quantity cannot exceed the selected listing quantity.': 'প্রস্তাবের পরিমাণ নির্বাচিত তালিকার পরিমাণের বেশি হতে পারবে না।',
   'Sale not found.': 'বিক্রির রেকর্ডটি পাওয়া যায়নি।',
   'Enter a positive payment amount.': 'শূন্যের বেশি পরিশোধের পরিমাণ লিখুন।',
   'Review every field against the original document. Nothing has been saved as an authoritative sales record.': 'প্রতিটি তথ্য মূল নথির সঙ্গে মিলিয়ে দেখুন। কোনো তথ্যই চূড়ান্ত বিক্রির রেকর্ড হিসেবে সংরক্ষিত হয়নি।',
@@ -359,15 +375,51 @@ function PriceModal({ modal, close }) {
   </Modal>;
 }
 
-function OfferModal({ close }) {
+function OfferModal({ modal, close }) {
   const { data, refresh, toast } = useModalApp();
-  const [form, setForm] = useState({ buyerName: '', buyerType: 'Wholesaler / aratdar', crop: 'Tomato', variety: 'Any', grade: 'A', minQuantityKg: 400, maxQuantityKg: 1000, pricePerKg: '', collectionLocation: '', transportBy: 'buyer', distanceKm: 10, paymentMethod: 'Bank transfer', paymentTimeline: 'Within 24 hours of collection', validUntil: dayOffset(5), conditions: '' });
+  const listing = modal.listing;
+  const [form, setForm] = useState(() => ({
+    buyerName: listing && data.role === 'buyer' ? data.farmer.name : '',
+    buyerType: 'Wholesaler / aratdar', crop: listing?.crop || 'Tomato',
+    variety: listing?.variety || 'Any', grade: listing?.grade || 'A',
+    minQuantityKg: listing ? Math.min(100, listing.quantityKg) : 400,
+    maxQuantityKg: listing?.quantityKg || 1000, pricePerKg: '',
+    collectionLocation: listing?.location || '', transportBy: 'buyer', distanceKm: 10,
+    paymentMethod: 'Bank transfer', paymentTimeline: 'Within 24 hours of collection',
+    validUntil: dayOffset(5), conditions: '', deductionRule: '', gradePhotoUrl: ''
+  }));
   const [saving, setSaving] = useState(false);
+  const [imageError, setImageError] = useState('');
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
-  const submit = async () => { setSaving(true); try { await api.create('offers', form); await refresh(); toast('Buyer offer published as unverified', 'success'); close(); } catch (error) { toast(error.message, 'error'); } finally { setSaving(false); } };
-  return <Modal open onClose={close} title="Publish a buyer offer" subtitle="New offers are labelled unverified." size="lg" footer={<><Button variant="secondary" onClick={close}>Cancel</Button><Button onClick={submit} disabled={saving}>{saving ? 'Publishing…' : 'Publish offer'}</Button></>}>
-    <div className="form-section"><h3>Buyer & crop</h3><div className="form-grid three"><Field label="Buyer / business name" required><Input value={form.buyerName} onChange={(e) => set('buyerName', e.target.value)} placeholder="Business name" /></Field><Field label="Buyer type"><Select value={form.buyerType} onChange={(e) => set('buyerType', e.target.value)}><option>Wholesaler / aratdar</option><option>Supershop sourcing team</option><option>Restaurant supplier</option><option>Food processor</option><option>Cooperative</option></Select></Field><Field label="Crop" required><Input value={form.crop} onChange={(e) => set('crop', e.target.value)} /></Field><Field label="Variety"><Input value={form.variety} onChange={(e) => set('variety', e.target.value)} /></Field><Field label="Required grade"><Select value={form.grade} onChange={(e) => set('grade', e.target.value)}><option>A</option><option>B</option><option>Standard</option></Select></Field><Field label="Price (Tk/kg)" required><Input type="number" min="1" value={form.pricePerKg} onChange={(e) => set('pricePerKg', e.target.value)} /></Field></div></div>
-    <div className="form-section"><h3>Quantity, collection & payment</h3><div className="form-grid three"><Field label="Minimum quantity (kg)" required><Input type="number" value={form.minQuantityKg} onChange={(e) => set('minQuantityKg', e.target.value)} /></Field><Field label="Maximum quantity (kg)"><Input type="number" value={form.maxQuantityKg} onChange={(e) => set('maxQuantityKg', e.target.value)} /></Field><Field label="Distance (km)"><Input type="number" value={form.distanceKm} onChange={(e) => set('distanceKm', e.target.value)} /></Field><Field label="Collection / delivery location"><Input value={form.collectionLocation} onChange={(e) => set('collectionLocation', e.target.value)} /></Field><Field label="Transport responsibility"><Select value={form.transportBy} onChange={(e) => set('transportBy', e.target.value)}><option value="buyer">Buyer arranges</option><option value="farmer">Farmer arranges</option></Select></Field><Field label="Offer valid until"><Input type="date" value={form.validUntil} onChange={(e) => set('validUntil', e.target.value)} /></Field><Field label="Payment method"><Input value={form.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value)} /></Field><Field label="Payment timeline"><Input value={form.paymentTimeline} onChange={(e) => set('paymentTimeline', e.target.value)} /></Field></div><Field label="Quality conditions & possible deductions"><Textarea value={form.conditions} onChange={(e) => set('conditions', e.target.value)} placeholder="State final weight, damage limits, packaging or other conditions" /></Field></div>
+  const readGradePhoto = (event) => {
+    const file = event.target.files?.[0];
+    setImageError('');
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 512 * 1024) {
+      setImageError('Image must be JPEG, PNG or WebP and no larger than 512 KB.');
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setImageError('Could not read the selected image. Please choose another file.');
+        return;
+      }
+      set('gradePhotoUrl', reader.result);
+    };
+    reader.onerror = () => setImageError('Could not read the selected image. Please choose another file.');
+    try {
+      reader.readAsDataURL(file);
+    } catch {
+      setImageError('Could not read the selected image. Please choose another file.');
+    }
+  };
+  const directOffer = Boolean(listing);
+  const submit = async () => { setSaving(true); try { await api.create('offers', { ...form, sellerListingId: listing?.id }); await refresh(); toast(directOffer ? 'Offer saved locally; it was not sent to another user.' : 'Buyer offer published as unverified', 'success'); close(); } catch (error) { toast(error.message, 'error'); } finally { setSaving(false); } };
+  return <Modal open onClose={close} title={directOffer ? 'Make an offer to this farmer' : 'Publish a buyer offer'} subtitle={directOffer ? 'This offer is saved in this browser and will not be sent to another user.' : 'New offers are labelled unverified.'} size="lg" footer={<><Button variant="secondary" onClick={close}>Cancel</Button><Button onClick={submit} disabled={saving}>{saving ? 'Saving…' : directOffer ? 'Save offer' : 'Publish offer'}</Button></>}>
+    <div className="form-section"><h3>Buyer & crop</h3><div className="form-grid three"><Field label="Buyer / business name" required><Input value={form.buyerName} onChange={(e) => set('buyerName', e.target.value)} placeholder="Business name" /></Field><Field label="Buyer type"><Select value={form.buyerType} onChange={(e) => set('buyerType', e.target.value)}><option>Wholesaler / aratdar</option><option>Supershop sourcing team</option><option>Restaurant supplier</option><option>Food processor</option><option>Cooperative</option></Select></Field><Field label="Crop" required><Input value={form.crop} readOnly={directOffer} onChange={(e) => set('crop', e.target.value)} /></Field><Field label="Variety"><Input value={form.variety} onChange={(e) => set('variety', e.target.value)} /></Field><Field label="Required grade"><Select value={form.grade} onChange={(e) => set('grade', e.target.value)}><option>A</option><option>B</option><option>Standard</option></Select></Field><Field label="Price (Tk/kg)" required><Input type="number" min="1" value={form.pricePerKg} onChange={(e) => set('pricePerKg', e.target.value)} /></Field></div></div>
+    <div className="form-section"><h3>Quantity, collection & payment</h3><div className="form-grid three"><Field label="Minimum quantity (kg)" required><Input type="number" value={form.minQuantityKg} onChange={(e) => set('minQuantityKg', e.target.value)} /></Field><Field label="Maximum quantity (kg)"><Input type="number" value={form.maxQuantityKg} onChange={(e) => set('maxQuantityKg', e.target.value)} /></Field><Field label="Distance (km)"><Input type="number" value={form.distanceKm} onChange={(e) => set('distanceKm', e.target.value)} /></Field><Field label="Collection / delivery location"><Input value={form.collectionLocation} onChange={(e) => set('collectionLocation', e.target.value)} /></Field><Field label="Transport responsibility"><Select value={form.transportBy} onChange={(e) => set('transportBy', e.target.value)}><option value="buyer">Buyer arranges</option><option value="farmer">Farmer arranges</option></Select></Field><Field label="Offer valid until"><Input type="date" value={form.validUntil} onChange={(e) => set('validUntil', e.target.value)} /></Field><Field label="Payment method"><Input value={form.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value)} /></Field><Field label="Payment timeline"><Input value={form.paymentTimeline} onChange={(e) => set('paymentTimeline', e.target.value)} /></Field></div><Field label="Quality conditions & possible deductions"><Textarea value={form.conditions} onChange={(e) => set('conditions', e.target.value)} placeholder="State final weight, damage limits, packaging or other conditions" /></Field><div className="form-grid"><Field label="Buyer’s grade reference photo" hint="Choose a JPEG, PNG or WebP image up to 512 KB. It stays in this browser."><Input type="file" accept="image/jpeg,image/png,image/webp" onChange={readGradePhoto} /></Field><Field label="Deduction rule (optional)"><Input value={form.deductionRule} onChange={(e) => set('deductionRule', e.target.value)} placeholder="e.g. Over 5% damaged → Tk 2/kg less" /></Field></div>{imageError && <p className="form-error" role="alert">{imageError}</p>}{form.gradePhotoUrl && <div className="grade-reference offer-grade-reference"><img src={form.gradePhotoUrl} alt="Reference photo preview" /><div><strong>Reference photo preview</strong><p>{form.deductionRule || form.conditions}</p><small>Reference photo; inspect the actual lot together before agreeing.</small><Button variant="ghost" size="sm" onClick={() => { set('gradePhotoUrl', ''); setImageError(''); }}>Remove photo</Button></div></div>}</div>
   </Modal>;
 }
 

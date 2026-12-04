@@ -15,6 +15,7 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    role: 'farmer',
     divisionId: '',
     districtId: '',
     upazilaId: '',
@@ -34,12 +35,15 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
   const upazila = upazilas.find((item) => item.id === form.upazilaId);
   const labels = useMemo(() => bn ? {
     tagline: 'ফসল থেকে ন্যায্য দামে',
-    heading: 'আপনার খামার, আপনার বাজার',
-    intro: 'শুরু করতে আপনার প্রোফাইল তৈরি করুন। আপনার তথ্য এই ডিভাইসেই থাকবে।',
+    heading: 'আপনার প্রোফাইল, আপনার বাজার',
+    intro: 'শুরু করতে আপনার প্রোফাইল তৈরি করুন। আপনার তথ্য এই ব্রাউজারেই থাকবে।',
     step: 'ধাপ',
     account: 'আপনার পরিচয়',
+    roleType: 'আপনি কীভাবে ব্যবহার করবেন?',
+    farmerRole: 'কৃষক',
+    buyerRole: 'ক্রেতা',
     location: 'আপনার অবস্থান',
-    farm: 'আপনার খামার',
+    farm: form.role === 'buyer' ? 'আপনার পছন্দ' : 'আপনার খামার',
     name: 'আপনার পুরো নাম',
     phone: 'মোবাইল নম্বর',
     phoneHint: 'বাংলাদেশি নম্বর লিখুন, যেমন 01712345678। কোনো OTP পাঠানো হবে না।',
@@ -52,23 +56,26 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     village: 'গ্রাম / এলাকা',
     postal: 'পোস্টকোড (ঐচ্ছিক)',
     choose: 'নির্বাচন করুন',
-    locationHint: 'আপনার বাজার, আবহাওয়া ও পরিবহন তথ্যের জন্য অবস্থান ব্যবহার হবে।',
+    locationHint: form.role === 'buyer' ? 'আপনার কাছাকাছি ফসলের তালিকা দেখাতে অবস্থান ব্যবহার হবে।' : 'আপনার বাজার, আবহাওয়া ও পরিবহন তথ্যের জন্য অবস্থান ব্যবহার হবে।',
     farmSize: 'জমির পরিমাণ (ঐচ্ছিক)',
-    crops: 'আপনি কী কী ফসল চাষ করেন? (ঐচ্ছিক)',
+    crops: form.role === 'buyer' ? 'কোন ফসল খুঁজছেন? (ঐচ্ছিক)' : 'আপনি কী কী ফসল চাষ করেন? (ঐচ্ছিক)',
     otherCrop: 'অন্য ফসলের নাম',
     finish: 'প্রোফাইল তৈরি করুন',
     skip: 'এখন এড়িয়ে যান',
     localOnly: 'তথ্য এই ব্রাউজারে · পাসওয়ার্ড বা OTP নেই',
     security: 'আপনার তথ্য এই ব্রাউজারে সংরক্ষিত হবে। এই ফর্মে মোবাইল নম্বর যাচাই করা হয় না।',
-    progress: ['অ্যাকাউন্ট', 'অবস্থান', 'খামারের তথ্য']
+    progress: ['অ্যাকাউন্ট', 'অবস্থান', form.role === 'buyer' ? 'পছন্দ' : 'খামারের তথ্য']
   } : {
     tagline: 'From harvest to fair price',
-    heading: 'Your farm, your marketplace',
-    intro: 'Create a farmer profile to get started. Your details stay in this browser.',
+    heading: 'Your profile, your marketplace',
+    intro: 'Create a local profile to get started. Your details stay in this browser.',
     step: 'STEP',
     account: 'Your details',
+    roleType: 'How will you use FarmMarket?',
+    farmerRole: 'Farmer',
+    buyerRole: 'Buyer',
     location: 'Your location',
-    farm: 'Your farm',
+    farm: form.role === 'buyer' ? 'Your preferences' : 'Your farm',
     name: 'Full name',
     phone: 'Mobile number',
     phoneHint: 'Enter a Bangladesh number, e.g. 01712345678. No OTP will be sent.',
@@ -81,16 +88,16 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     village: 'Village / Area',
     postal: 'Postcode (optional)',
     choose: 'Choose one',
-    locationHint: 'Your location helps show relevant market, weather and transport information.',
+    locationHint: form.role === 'buyer' ? 'Your location helps show nearby produce listings.' : 'Your location helps show relevant market, weather and transport information.',
     farmSize: 'Farm size (optional)',
-    crops: 'What do you grow? (optional)',
+    crops: form.role === 'buyer' ? 'Which crops are you looking for? (optional)' : 'What do you grow? (optional)',
     otherCrop: 'Name another crop',
     finish: 'Create my profile',
     skip: 'Skip for now',
     localOnly: 'SAVED IN THIS BROWSER · NO PASSWORD OR OTP',
     security: 'Your details are saved in this browser. This form does not verify your mobile number.',
-    progress: ['Account', 'Location', 'Farm profile']
-  }, [bn]);
+    progress: ['Account', 'Location', form.role === 'buyer' ? 'Preferences' : 'Farm profile']
+  }, [bn, form.role]);
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const next = (event) => {
     event.preventDefault();
@@ -140,7 +147,7 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
         <h1>{labels.heading}</h1>
         <p>{labels.intro}</p>
         <div className="onboarding-benefit"><span><MapPin size={19} /></span><div><strong>{bn ? 'আপনার এলাকার বাজার' : 'Markets near you'}</strong><small>{bn ? 'আপনার উপজেলা ও জেলার জন্য' : 'Matched to your upazila and district'}</small></div></div>
-        <div className="onboarding-benefit"><span><Sprout size={19} /></span><div><strong>{bn ? 'আপনার ফসলের পরিকল্পনা' : 'Your crop plan'}</strong><small>{bn ? 'ফসলের ধরন ও জমি যোগ করুন' : 'Add crops and farm details when ready'}</small></div></div>
+        <div className="onboarding-benefit"><span><Sprout size={19} /></span><div><strong>{form.role === 'buyer' ? (bn ? 'আপনার ফসলের পছন্দ' : 'Your crop interests') : (bn ? 'আপনার ফসলের পরিকল্পনা' : 'Your crop plan')}</strong><small>{form.role === 'buyer' ? (bn ? 'আপনি যে ফসল খুঁজছেন তা যোগ করুন' : 'Add crops you are looking to source') : (bn ? 'ফসলের ধরন ও জমি যোগ করুন' : 'Add crops and farm details when ready')}</small></div></div>
       </div>
       <p className="onboarding-local-note">{labels.security}</p>
     </aside>
@@ -153,7 +160,10 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
         </div>
 
         {step === 0 && <form onSubmit={next} className="onboarding-form">
-          <div className="onboarding-heading"><span>{labels.step} 1 / 3</span><h2>{labels.account}</h2><p>{bn ? 'আপনার নাম ও মোবাইল নম্বর দিন।' : 'Tell us your name and mobile number.'}</p></div>
+          <div className="onboarding-heading"><span>{labels.step} 1 / 3</span><h2>{labels.account}</h2><p>{bn ? 'আপনার পরিচয় ও ব্যবহারের ধরন বেছে নিন।' : 'Tell us who you are and choose how you will use the app.'}</p></div>
+          <fieldset className="crop-preferences role-choices"><legend>{labels.roleType}</legend><div>
+            {['farmer', 'buyer'].map((role) => <label key={role} className={form.role === role ? 'selected' : ''}><input type="radio" name="role" value={role} checked={form.role === role} onChange={() => set('role', role)} /><span>{form.role === role && <Check size={13} />}</span>{role === 'farmer' ? labels.farmerRole : labels.buyerRole}</label>)}
+          </div></fieldset>
           <Field label={labels.name} required><Input autoComplete="name" autoFocus required maxLength={100} value={form.name} onChange={(event) => set('name', event.target.value)} placeholder={bn ? 'আপনার নাম' : 'e.g. Rahima Begum'} /></Field>
           <Field label={labels.phone} required hint={labels.phoneHint}><Input type="tel" inputMode="tel" autoComplete="tel" required pattern="(?:[+]?8801[3-9][0-9]{8}|01[3-9][0-9]{8})" value={form.phone} onChange={(event) => set('phone', event.target.value)} placeholder="01712345678" /></Field>
           <Button type="submit" className="full-width" icon={ArrowRight}>{labels.next}</Button>
@@ -174,7 +184,7 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
 
         {step === 2 && <form onSubmit={finish} className="onboarding-form">
           <div className="onboarding-heading"><span>{labels.step} 3 / 3</span><h2>{labels.farm}</h2><p>{bn ? 'এই তথ্য ঐচ্ছিক। পরে যোগ বা পরিবর্তন করতে পারবেন।' : 'These details are optional and can be changed later.'}</p></div>
-          <div className="onboarding-land-size"><Field label={labels.farmSize}><Input type="number" min="0" step="any" value={form.farmSize} onChange={(event) => set('farmSize', event.target.value)} placeholder="e.g. 2" /></Field><Field label={bn ? 'একক' : 'Unit'}><Select value={form.farmSizeUnit} onChange={(event) => set('farmSizeUnit', event.target.value)}><option value="acre">{bn ? 'একর' : 'Acres'}</option><option value="hectare">{bn ? 'হেক্টর' : 'Hectares'}</option></Select></Field></div>
+          {form.role === 'farmer' && <div className="onboarding-land-size"><Field label={labels.farmSize}><Input type="number" min="0" step="any" value={form.farmSize} onChange={(event) => set('farmSize', event.target.value)} placeholder="e.g. 2" /></Field><Field label={bn ? 'একক' : 'Unit'}><Select value={form.farmSizeUnit} onChange={(event) => set('farmSizeUnit', event.target.value)}><option value="acre">{bn ? 'একর' : 'Acres'}</option><option value="hectare">{bn ? 'হেক্টর' : 'Hectares'}</option></Select></Field></div>}
           <fieldset className="crop-preferences"><legend>{labels.crops}</legend><div>{cropChoices.map((crop) => <label key={crop} className={form.mainCrops.includes(crop) ? 'selected' : ''}><input type="checkbox" checked={form.mainCrops.includes(crop)} onChange={() => toggleCrop(crop)} /><span>{form.mainCrops.includes(crop) && <Check size={13} />}</span>{bn ? ({ Rice: 'ধান', Tomato: 'টমেটো', Potato: 'আলু', Onion: 'পেঁয়াজ', Maize: 'ভুট্টা', Jute: 'পাট', Other: 'অন্যান্য' })[crop] : crop}</label>)}</div></fieldset>
           {form.mainCrops.includes('Other') && <Field label={labels.otherCrop}><Input maxLength={40} value={form.otherCrop} onChange={(event) => set('otherCrop', event.target.value)} placeholder={bn ? 'ফসলের নাম' : 'Crop name'} /></Field>}
           {error && <p className="onboarding-error" role="alert">{error}</p>}

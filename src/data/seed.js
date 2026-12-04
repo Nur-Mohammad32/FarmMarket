@@ -46,6 +46,7 @@ function history(base, drift = 0.12) {
 
 export function createSeed() {
   return {
+    role: 'farmer',
     meta: {
       currency: 'BDT',
       dataNote: 'Indicative reference records. Confirm prices and terms with the original source before trading.',

@@ -57,6 +57,8 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .nav-item.active { color: #fff; background: #2c5b40; box-shadow: inset 3px 0 #cdea8d; }
 .nav-item.active svg { color: var(--lime); opacity: 1; }
 .nav-item i { margin-left: auto; background: #d9efb0; color: #24442d; min-width: 20px; height: 20px; display: grid; place-items: center; border-radius: 10px; font-size: 10px; font-style: normal; font-weight: 800; }
+.role-switch { color: #d2e3d6; }
+.role-chip { flex: 0 0 auto; padding: 6px 9px; color: var(--forest); background: var(--green-soft); border: 1px solid #d5e5d6; border-radius: 999px; font-size: 9px; font-weight: 800; }
 .sidebar-bottom { padding: 10px 13px 14px; border-top: 1px solid rgba(255,255,255,.08); }
 .farmer-mini { display: flex; align-items: center; gap: 9px; padding: 13px 7px 3px; }
 .farmer-mini strong { display: block; color: white; font-size: 11px; }
@@ -128,6 +130,25 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .section-title h2 { font-size: 14px; letter-spacing: -.25px; margin: 0 0 4px; }
 .section-title p { color: var(--muted); font-size: 10px; margin: 0; line-height: 1.5; }
 .section-title .badge { flex: 0 0 auto; }
+.buyer-section { margin-top: 26px; }
+.buyer-search { display: flex; align-items: center; gap: 7px; width: min(320px, 100%); color: var(--muted); }
+.buyer-search .input { min-height: 38px; }
+.buyer-listing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+.buyer-listing-card { display: flex; flex-direction: column; gap: 14px; padding: 17px; }
+.buyer-listing-heading, .buyer-offer-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.buyer-crop-emoji { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--green-soft); font-size: 23px; }
+.buyer-listing-heading > div, .buyer-offer-summary > div { flex: 1; min-width: 0; }
+.buyer-listing-heading h3, .buyer-offer-summary h3 { margin: 0 0 3px; font-size: 13px; }
+.buyer-listing-heading p, .buyer-offer-summary p { margin: 0; color: var(--muted); font-size: 10px; }
+.buyer-listing-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.buyer-listing-facts > div { min-width: 0; }
+.buyer-listing-facts span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 9px; }
+.buyer-listing-facts strong { display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.buyer-listing-notes { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.buyer-listing-card > .btn { align-self: flex-start; }
+.buyer-offer-list { display: grid; gap: 10px; }
+.buyer-offer-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; }
+.buyer-offer-card > p { margin: 0 auto 0 0; color: var(--muted); font-size: 10px; }
 .input { width: 100%; min-height: 39px; border: 1px solid #dbe2d8; border-radius: 8px; background: #fff; color: var(--ink); padding: 9px 11px; font-size: 11px; transition: border .15s, box-shadow .15s; }
 .input:hover { border-color: #bdcbbf; }
 .input:focus { border-color: #6b9870; box-shadow: 0 0 0 3px rgba(80,128,86,.08); outline: none; }
@@ -868,6 +889,7 @@ tbody tr:hover { background: #fcfdfb; }
   .location-chip small { display: none; }
   .location-chip strong { font-size: 9px; max-width: 105px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .avatar { width: 32px !important; height: 32px !important; }
+  .role-chip { padding: 5px 7px; font-size: 8px; }
   .page { padding: 18px 12px 28px; }
   .page-header { flex-direction: column; gap: 12px; }
   .page-header h1 { font-size: 22px; }
@@ -1200,6 +1222,10 @@ body { min-height: 100vh; background: radial-gradient(ellipse at 50% 5%, #fbfcf9
 .onboarding-form-actions .btn { min-height: 39px; }
 .onboarding-fields { grid-template-columns: 1fr 1fr; gap: 0 9px; }
 .onboarding-fields .field:nth-child(3), .onboarding-fields .field:nth-child(5) { grid-column: 1 / -1; }
+.buyer-section .section-title { flex-direction: column; }
+.buyer-search { width: 100%; }
+.buyer-listing-facts { grid-template-columns: 1fr 1fr; }
+.buyer-offer-card { align-items: flex-start; flex-direction: column; }
 .onboarding-attribution { margin-top: 9px; font-size: 7px; }
 .onboarding-shell::before { content: ''; position: absolute; z-index: 80; top: 4px; left: 50%; width: 82px; height: 15px; border-radius: 0 0 11px 11px; background: #183528; transform: translateX(-50%); pointer-events: none; }
 .onboarding-shell::-webkit-scrollbar { display: none; }
@@ -1313,6 +1339,7 @@ body { min-height: 100vh; background: radial-gradient(ellipse at 50% 5%, #fbfcf9
 .grade-reference strong { display: block; font-size: 10px; }
 .grade-reference p { margin: 4px 0; font-size: 9px; line-height: 1.45; }
 .grade-reference small { color: var(--muted); font-size: 8px; line-height: 1.4; }
+.form-error { margin: 8px 0; color: var(--red); font-size: 9px; line-height: 1.5; }
 .offer-grade-reference { grid-column: 1 / -1; }
 .payout-table { width: 100%; }
 .payout-table td:nth-child(2) { color: var(--muted); font-size: 10px; line-height: 1.5; }

@@ -63,6 +63,7 @@ const bnCopy = {
   sales: 'টি বিক্রি',
   'Late payments': 'বিলম্বিত পরিশোধ',
   'New buyer — no history': 'নতুন ক্রেতা — কোনো ইতিহাস নেই',
+  'Reference history; not independently verified': 'রেফারেন্স ইতিহাস; স্বাধীনভাবে যাচাই করা হয়নি',
   'Buyer’s grade reference': 'ক্রেতার মানের নমুনা',
   'Use this as a reference; inspect the actual lot together before agreeing.': 'এটিকে রেফারেন্স হিসেবে নিন; সম্মতির আগে আসল পণ্য একসঙ্গে পরীক্ষা করুন।'
 };
@@ -94,6 +95,15 @@ const localizedReason = (reason, bn) => {
   return reason;
 };
 
+function paymentReliability(offer) {
+  const history = offer.paymentReliability;
+  const totalSales = Number(history?.totalSales);
+  if (history?.newBuyer || !Number.isFinite(totalSales) || totalSales <= 0) return { kind: 'new' };
+  const paidOnTime = Math.max(0, Math.min(totalSales, Number(history.paidOnTime) || 0));
+  const latePayments = Math.max(0, Number(history.latePayments) || totalSales - paidOnTime);
+  return { kind: latePayments > 0 ? 'late' : 'on-time', totalSales, paidOnTime, latePayments };
+}
+
 export default function Buyers() {
   const { data, language, setModal, toast, apiAction, refresh } = useApp();
   const bn = language === 'bn';
@@ -117,8 +127,8 @@ export default function Buyers() {
     <PageHeader eyebrow={t('Direct marketplace')} title={t('Buyer offers, with the terms upfront')} description={t('Compare quantity, quality, collection, transport and payment terms. Contact or negotiate without committing to a sale.')} actions={<Button variant="secondary" icon={Plus} onClick={() => setModal({ type: 'offer' })}>{t('Publish buyer offer')}</Button>} />
     <Card className="matching-explainer"><div className="matching-icon"><Sparkles size={23} /></div><div><Badge tone="lime">{t('Explainable matching')}</Badge><h2>{t('Why am I seeing these buyers?')}</h2><p>{bn ? 'ম্যাচ স্কোর তালিকাভুক্ত শর্তের মিল বোঝায়। বেশি স্কোরও ক্রেতার আগ্রহ বা কেনার নিশ্চয়তা নয়।' : 'Match scores indicate alignment with listed terms. A higher score does not guarantee buyer interest or a purchase.'}</p></div><div className="match-factors"><span>{t('Crop')} <b>{localizeMessage(language, listing?.crop || '—')}</b></span><span>{t('Quantity')} <b>{listing ? kg(listing.quantityKg) : '—'}</b></span><span>{t('Grade')} <b>{listing?.grade || '—'}</b></span><span>{t('Location & timing')} <b>{listing ? `${localizeMessage(language, listing.location)} · ${localizedDate(listing.availableDate, bn)}` : '—'}</b></span></div></Card>
     <div className="toolbar"><div className="search-box"><Search size={17} /><Input aria-label={t('Search buyer, crop or location')} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('Search buyer, crop or location')} /></div><Select aria-label={bn ? 'প্রস্তাবের অবস্থা বাছুন' : 'Filter offers by status'} value={status} onChange={(event) => setStatus(event.target.value)}><option value="active">{t('Active offers')}</option><option value="negotiating">{t('Negotiating')}</option><option value="accepted">{t('Accepted')}</option><option value="declined">{t('Declined')}</option><option value="all">{t('All statuses')}</option></Select><Badge tone="neutral">{bn ? offers.length.toLocaleString('bn-BD') : offers.length} {t('offers')}</Badge></div>
-    {!offers.length ? <Card><Empty icon="🤝" title={t('No offers in this view')}>{t('Try another status or publish a buyer offer to test the marketplace.')}</Empty></Card> : <div className="offer-list">{offers.map((offer) => { const match = data.matches[offer.id] || { score: 0, reasons: [] }; const isOpen = expanded === offer.id; return <Card padded={false} className={`buyer-offer-card ${isOpen ? 'expanded' : ''}`} key={offer.id}>
-      <div className="offer-main-row"><div className="buyer-logo">{offer.buyerName.split(' ').map((word) => word[0]).slice(0,2).join('')}</div><div className="buyer-identity"><div><h2>{offer.buyerName}</h2>{offer.verified ? <Badge tone="neutral">{t('Buyer-submitted')}</Badge> : <Badge tone="amber">{t('Unverified')}</Badge>}</div><p>{display(offer.buyerType)}</p><span><MapPin size={13} /> {display(offer.collectionLocation)}</span><div className="buyer-reliability"><Badge tone="neutral">{bn ? 'পরিশোধের ইতিহাস যাচাই করা হয়নি' : 'Payment history not verified'}</Badge></div></div>
+    {!offers.length ? <Card><Empty icon="🤝" title={t('No offers in this view')}>{t('Try another status or publish a buyer offer to test the marketplace.')}</Empty></Card> : <div className="offer-list">{offers.map((offer) => { const match = data.matches[offer.id] || { score: 0, reasons: [] }; const reliability = paymentReliability(offer); const isOpen = expanded === offer.id; return <Card padded={false} className={`buyer-offer-card ${isOpen ? 'expanded' : ''}`} key={offer.id}>
+      <div className="offer-main-row"><div className="buyer-logo">{offer.buyerName.split(' ').map((word) => word[0]).slice(0,2).join('')}</div><div className="buyer-identity"><div><h2>{offer.buyerName}</h2>{offer.verified ? <Badge tone="neutral">{t('Buyer-submitted')}</Badge> : <Badge tone="amber">{t('Unverified')}</Badge>}</div><p>{display(offer.buyerType)}</p><span><MapPin size={13} /> {display(offer.collectionLocation)}</span><div className="buyer-reliability">{reliability.kind === 'new' ? <Badge tone="neutral">{t('New buyer — no history')}</Badge> : <><Badge tone={reliability.kind === 'late' ? 'amber' : 'green'}>{bn ? `সময়মতো পরিশোধ: ${reliability.paidOnTime.toLocaleString('bn-BD')} / ${reliability.totalSales.toLocaleString('bn-BD')}টি বিক্রি` : `Paid on time: ${reliability.paidOnTime} of ${reliability.totalSales} sales`}</Badge>{reliability.latePayments > 0 && <Badge tone="amber">{bn ? `বিলম্বিত পরিশোধ: ${reliability.latePayments.toLocaleString('bn-BD')}টি` : `Late payments: ${reliability.latePayments}`}</Badge>}<small>{t('Reference history; not independently verified')}</small></>}</div></div>
         <div className="match-ring" style={{ '--score': `${match.score * 3.6}deg` }}><div><strong>{match.score}%</strong><small>{t('match')}</small></div></div>
         <div className="offer-headline"><span>{t('Offered price')}</span><strong>{money(offer.pricePerKg)}<small>/{perKg}</small></strong><Badge tone={offer.status === 'active' ? 'green' : offer.status === 'accepted' ? 'blue' : offer.status === 'negotiating' ? 'amber' : 'neutral'}>{localizedStatus(offer.status, bn)}</Badge></div>
         <button className="expand-btn" onClick={() => setExpanded(isOpen ? '' : offer.id)} aria-label={t('Toggle offer terms')} aria-expanded={isOpen}><ChevronDown size={20} /></button>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Bell, Check, ChartNoAxesCombined, ChevronDown, CircleHelp, CloudSun, Handshake, Languages, LayoutDashboard, Leaf, Menu, Mic, PackageSearch, PencilLine, ReceiptText, RotateCcw, Scale, Send, Settings, Sprout, Truck, UserPlus, UsersRound, Volume2, Warehouse, X } from 'lucide-react';
+import { ArrowRight, Bell, Check, ChartNoAxesCombined, ChevronDown, CircleHelp, CloudSun, Handshake, Languages, LayoutDashboard, Leaf, Menu, Mic, PackageSearch, PencilLine, ReceiptText, RotateCcw, Scale, Send, Settings, ShoppingBasket, Sprout, Truck, UserPlus, UsersRound, Volume2, Warehouse, X } from 'lucide-react';
 import { useApp } from '../context';
 import { Avatar, Badge, Button } from './UI';
 import { api } from '../api';
@@ -26,21 +26,27 @@ export function Logo({ compact = false }) {
 }
 
 export function Sidebar() {
-  const { page, navigate, language, data } = useApp();
-  const sections = [
+  const { page, navigate, language, data, switchRole } = useApp();
+  const sections = data.role === 'buyer' ? [
+    ['market', language === 'bn' ? 'বাজার' : 'Marketplace']
+  ] : [
     ['workspace', language === 'bn' ? 'আমার খামার' : 'My farm'],
     ['market', language === 'bn' ? 'বাজার' : 'Marketplace'],
     ['operations', language === 'bn' ? 'পরিকল্পনা' : 'Operations'],
     ['business', language === 'bn' ? 'ব্যবসা' : 'Business']
   ];
+  const roleItems = data.role === 'buyer'
+    ? [{ id: 'buyer-dashboard', icon: ShoppingBasket, en: 'Browse produce', bn: 'ফসল খুঁজুন', section: 'market' }]
+    : navItems;
   return (
     <aside className="sidebar">
       <div className="sidebar-logo"><Logo /></div>
       <nav className="side-nav">
-        {sections.map(([section, label]) => <div className="nav-section" key={section}><span className="nav-label">{label}</span>{navItems.filter((item) => item.section === section).map((item) => <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}><item.icon size={18} /><span>{language === 'bn' ? item.bn : item.en}</span>{item.id === 'buyers' && <i>{data.offers.filter((offer) => offer.status === 'active').length}</i>}</button>)}</div>)}
+        {sections.map(([section, label]) => <div className="nav-section" key={section}><span className="nav-label">{label}</span>{roleItems.filter((item) => item.section === section).map((item) => <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}><item.icon size={18} /><span>{language === 'bn' ? item.bn : item.en}</span>{item.id === 'buyers' && <i>{data.offers.filter((offer) => offer.status === 'active').length}</i>}</button>)}</div>)}
       </nav>
       <div className="sidebar-bottom">
         <button className="nav-item" onClick={() => navigate('help')}><CircleHelp size={18} /><span>{language === 'bn' ? 'সাহায্য ও নীতি' : 'Help & safeguards'}</span></button>
+        <button className="nav-item role-switch" onClick={() => switchRole(data.role === 'buyer' ? 'farmer' : 'buyer')}><UsersRound size={18} /><span>{data.role === 'buyer' ? (language === 'bn' ? 'কৃষক হিসেবে দেখুন' : 'Switch to farmer') : (language === 'bn' ? 'ক্রেতা হিসেবে দেখুন' : 'Switch to buyer')}</span></button>
         <div className="farmer-mini"><Avatar>{data.farmer.avatar}</Avatar><div><strong>{language === 'bn' ? data.farmer.nameBn : data.farmer.name}</strong><span>{data.farmer.village}, {language === 'bn' ? data.farmer.locationBn : data.farmer.location}</span></div><Settings size={16} /></div>
       </div>
     </aside>
@@ -61,6 +67,7 @@ export function Topbar({ onMenu }) {
         <button className="icon-btn mobile-menu" onClick={onMenu} aria-label={language === 'bn' ? 'মেনু খুলুন' : 'Open menu'}><Menu size={20} /></button>
         <div className="topbar-brand"><Logo compact /><span>ফার্মমার্কেট</span></div>
         <div className="topbar-spacer" />
+        <span className="role-chip">{data.role === 'buyer' ? (language === 'bn' ? 'ক্রেতা' : 'Buyer') : (language === 'bn' ? 'কৃষক' : 'Farmer')}</span>
         <button className="language-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')} title={language === 'bn' ? 'ভাষা পরিবর্তন করুন' : 'Switch language'} aria-label={language === 'bn' ? 'ভাষা পরিবর্তন করুন' : 'Switch language'}><Languages size={17} /><span>{language === 'en' ? 'বাংলা' : 'English'}</span></button>
         <div className="notification-wrap">
           <button className="icon-btn notification-btn" onClick={() => setNotifications(!notifications)} aria-label={language === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}><Bell size={18} />{unread > 0 && <i>{unread}</i>}</button>
@@ -74,8 +81,12 @@ export function Topbar({ onMenu }) {
 }
 
 export function MobileNav() {
-  const { page, navigate, language, setMobileOpen } = useApp();
-  const primary = [
+  const { page, navigate, language, setMobileOpen, data } = useApp();
+  const primary = data.role === 'buyer' ? [
+    { id: 'buyer-dashboard', icon: ShoppingBasket, en: 'Browse', bn: 'ফসল' },
+    { id: 'help', icon: CircleHelp, en: 'Help', bn: 'সাহায্য' },
+    { id: 'more', icon: Menu, en: 'More', bn: 'আরও' }
+  ] : [
     { id: 'dashboard', icon: LayoutDashboard, en: 'Home', bn: 'হোম' },
     { id: 'harvest', icon: Sprout, en: 'Harvest', bn: 'ফসল' },
     { id: 'prices', icon: ChartNoAxesCombined, en: 'Prices', bn: 'দাম' },

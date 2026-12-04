@@ -22,25 +22,29 @@ npm run build
 npm run preview
 ```
 
-## Farmer onboarding
+## Publish as a website
 
-New users create a local profile with their name and Bangladesh mobile number, then choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional.
+The GitHub Actions workflow builds and publishes the `release` branch to GitHub Pages. Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** in the repository, then push the deployment setup to `release`. The public site URL will be `https://nur-mohammad32.github.io/FarmMarket/`.
 
-The phone number is not sent anywhere and is not verified. This is not an account or sign-in system. Clearing this browser's site data clears the saved profile and activity.
+## Profiles and roles
+
+New users choose a Farmer or Buyer profile, then enter their name and Bangladesh mobile number and choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional for farmers; buyers can record crop interests. The role can be switched from the sidebar.
+
+Profiles, role selection and activity stay in this browser. The phone number is not sent anywhere and is not verified. This is not an account or sign-in system; buyer listings and offers are not shared with other users or devices. Clearing this browser's site data clears the saved profile and activity.
 
 ## Features
 
-- Farmer dashboard, harvest listings and crop planner.
+- Farmer dashboard, harvest listings and crop planner; buyer role with local produce browsing and offer tracking.
 - Market price history and net-proceeds comparisons.
 - Buyer offers, negotiation and farmer-confirmed workflows.
 - Group selling, transport estimates, storage and collection-centre listings.
 - Sales records, payment tracking and CSV export.
-- Sell-or-wait and glut alerts, buyer payment-history badges, grade references, and Bangla SMS previews.
+- Sell-or-wait and glut alerts, buyer payment-history summaries, buyer grade-reference photos and Bangla SMS previews.
 - Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and Bangla voice questions where browser speech recognition is supported.
 - English/Bangla interface toggle.
 - Responsive layouts and browser-local data persistence.
 
-Prices, buyers, providers, facilities and offline weather are local reference records, not live market data. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. Browser speech recognition uses the Web Speech API (`bn-BD`) where available; availability and transcription quality vary, and some browsers may send audio to their speech service. Review the transcript before submitting it.
+Prices, buyers, providers, facilities and offline weather are local reference records, not live market data. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. Browser speech recognition uses the Web Speech API (`bn-BD`) where available; availability and transcription quality vary, and some browsers may send audio to their speech service. Review the transcript before submitting it.
 
 ## Project structure
 
