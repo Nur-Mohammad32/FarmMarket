@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, CircleHelp, Handshake, House, Languages, LayoutDashboard, Leaf, Menu, Mic, ReceiptText, Search, ShoppingBasket, Sprout, UserRoundCog, UserRoundPlus, X } from 'lucide-react';
 import { useApp } from '../context';
 import { Avatar, Badge, Button, Notice } from './UI';
@@ -110,22 +110,105 @@ export function VoiceAssistant() {
   const { language, data } = useApp();
   const [open, setOpen] = useState(false);
   const [showConversation, setShowConversation] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [speechError, setSpeechError] = useState('');
+  const recognitionRef = useRef(null);
   const bn = language === 'bn';
   const sample = assistantSamples[data.role] || assistantSamples.farmer;
+  const closeAssistant = () => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setListening(false);
+    setTranscript('');
+    setSpeechError('');
+    setOpen(false);
+  };
+  const toggleListening = () => {
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+
+    setSpeechError('');
+    const SpeechRecognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+    if (typeof SpeechRecognition !== 'function') {
+      setSpeechError(bn
+        ? 'এই ব্রাউজারে কথা শনাক্ত করার সুবিধা নেই। Chrome বা Edge-এর সাম্প্রতিক সংস্করণ ব্যবহার করুন।'
+        : 'Speech recognition is not available in this browser. Try a recent version of Chrome or Edge.');
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = bn ? 'bn-BD' : 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.onstart = () => setListening(true);
+      recognition.onresult = (event) => {
+        const words = Array.from(event.results, (result) => result[0]?.transcript || '').join('').trim();
+        setTranscript(words);
+      };
+      recognition.onerror = (event) => {
+        setListening(false);
+        const errors = {
+          'not-allowed': bn ? 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ব্রাউজারের সাইট সেটিংসে অনুমতি দিন।' : 'Microphone permission was denied. Allow it in your browser’s site settings.',
+          'service-not-allowed': bn ? 'ব্রাউজার স্পিচ সেবা অনুমতি দেয়নি।' : 'The browser speech service denied access.',
+          'audio-capture': bn ? 'মাইক্রোফোন পাওয়া যায়নি। সংযোগ ও অনুমতি পরীক্ষা করুন।' : 'No microphone was found. Check its connection and permission.',
+          'no-speech': bn ? 'কোনো কথা শনাক্ত হয়নি। আবার চেষ্টা করুন।' : 'No speech was detected. Try again.',
+          'language-not-supported': bn ? 'এই ব্রাউজারে নির্বাচিত ভাষার কথা শনাক্ত করা যায় না।' : 'Speech recognition for the selected language is not supported in this browser.',
+          network: bn ? 'স্পিচ সেবায় সংযোগ করা যায়নি। নেটওয়ার্ক পরীক্ষা করে আবার চেষ্টা করুন।' : 'Could not connect to the speech service. Check your connection and try again.'
+        };
+        if (event.error !== 'aborted') {
+          setSpeechError(errors[event.error] || (bn ? 'কথা শনাক্ত করা যায়নি। আবার চেষ্টা করুন।' : 'Speech could not be recognized. Please try again.'));
+        }
+      };
+      recognition.onend = () => {
+        if (recognitionRef.current === recognition) recognitionRef.current = null;
+        setListening(false);
+      };
+      recognitionRef.current = recognition;
+      setTranscript('');
+      recognition.start();
+      setListening(true);
+    } catch (error) {
+      recognitionRef.current = null;
+      setListening(false);
+      setSpeechError(bn
+        ? 'মাইক্রোফোন চালু করা যায়নি। ব্রাউজারের অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।'
+        : `Could not start microphone access: ${error.message}`);
+    }
+  };
+
+  useEffect(() => () => recognitionRef.current?.abort(), []);
+
   return <>
     {open && <section className="voice-assistant-panel demo-voice-panel" role="dialog" aria-modal="false" aria-labelledby="voice-assistant-title" lang={language}>
       <header className="voice-assistant-header">
-        <div><span className="voice-assistant-icon"><Mic size={17} /></span><div><h2 id="voice-assistant-title">{bn ? 'কণ্ঠ সহায়ক ডেমো' : 'Voice assistant demo'}</h2><p>{bn ? 'স্থির নমুনা কথোপকথন · মাইক্রোফোন ব্যবহার হয় না' : 'Fixed sample conversation · no microphone is used'}</p></div></div>
-        <button className="icon-btn" onClick={() => setOpen(false)} aria-label={bn ? 'সহায়ক বন্ধ করুন' : 'Close assistant'}><X size={17} /></button>
+        <div><span className="voice-assistant-icon"><Mic size={17} /></span><div><h2 id="voice-assistant-title">{bn ? 'কণ্ঠ সহায়ক' : 'Voice assistant'}</h2><p>{bn ? 'কথা শনাক্ত করতে মাইক্রোফোনের অনুমতি লাগবে' : 'Microphone permission is needed for speech input'}</p></div></div>
+        <button className="icon-btn" onClick={closeAssistant} aria-label={bn ? 'সহায়ক বন্ধ করুন' : 'Close assistant'}><X size={17} /></button>
       </header>
       <div className="voice-assistant-body">
-        <Notice title={bn ? 'শুধু নমুনা' : 'Illustrative demo'}>{bn ? 'এটি আগে থেকে লেখা উদাহরণ। আপনার কথা শোনা বা কোনো কাজ সংরক্ষণ করা হয় না।' : 'This is a fixed example. Nothing is recorded or saved.'}</Notice>
-        {!showConversation
-          ? <Button className="demo-conversation-button" onClick={() => setShowConversation(true)}>{bn ? 'নমুনা কথোপকথন দেখুন' : 'Show demo conversation'}</Button>
-          : <div className="demo-conversation" aria-live="polite"><p><strong>{bn ? sample.speakerBn : sample.speakerEn}</strong><span>{bn ? sample.questionBn : sample.questionEn}</span></p><p><strong>{bn ? 'সহায়ক' : 'Assistant'}</strong><span>{bn ? sample.answerBn : sample.answerEn}</span></p></div>}
+        <Notice title={bn ? 'মাইক্রোফোন ও গোপনীয়তা' : 'Microphone & privacy'}>
+          {bn
+            ? 'শুধু কথা বলা শুরু করলে মাইক্রোফোন চালু হবে। ব্রাউজারের স্পিচ সেবা অডিও বাইরে পাঠাতে পারে; ফার্মমার্কেট অডিও বা কথার লেখা সংরক্ষণ করে না।'
+            : 'The microphone is used only after you start speaking. Your browser’s speech service may send audio externally; FarmMarket does not save audio or transcripts.'}
+        </Notice>
+        <div className="voice-question-actions">
+          <Button icon={listening ? X : Mic} variant={listening ? 'secondary' : 'primary'} onClick={toggleListening} aria-pressed={listening}>
+            {listening ? (bn ? 'শোনা বন্ধ করুন' : 'Stop listening') : (bn ? 'কথা বলুন' : 'Speak')}
+          </Button>
+          <Button variant="secondary" onClick={() => setShowConversation((current) => !current)}>
+            {showConversation ? (bn ? 'নমুনা লুকান' : 'Hide example') : (bn ? 'নমুনা দেখুন' : 'Show example')}
+          </Button>
+        </div>
+        {listening && <p className="voice-speech-feedback" role="status">{bn ? 'শুনছি… শেষ হলে থামুন' : 'Listening… stop when you are done.'}</p>}
+        {speechError && <p className="voice-speech-error" role="alert">{speechError}</p>}
+        {transcript && <div className="voice-review-card" aria-live="polite"><strong>{bn ? 'শনাক্ত করা কথা' : 'Recognized speech'}</strong><p>{transcript}</p></div>}
+        {showConversation && <div className="demo-conversation" aria-live="polite"><p><strong>{bn ? sample.speakerBn : sample.speakerEn}</strong><span>{bn ? sample.questionBn : sample.questionEn}</span></p><p><strong>{bn ? 'সহায়ক' : 'Assistant'}</strong><span>{bn ? sample.answerBn : sample.answerEn}</span></p></div>}
       </div>
     </section>}
-    <button className={`voice-assistant-launcher ${open ? 'is-open' : ''}`} type="button" onClick={() => setOpen(!open)} aria-label={open ? (bn ? 'সহায়ক বন্ধ করুন' : 'Close voice assistant') : (bn ? 'কণ্ঠ সহায়ক খুলুন' : 'Open voice assistant')} aria-expanded={open}>
+    <button className={`voice-assistant-launcher ${open ? 'is-open' : ''}`} type="button" onClick={() => open ? closeAssistant() : setOpen(true)} aria-label={open ? (bn ? 'সহায়ক বন্ধ করুন' : 'Close voice assistant') : (bn ? 'কণ্ঠ সহায়ক খুলুন' : 'Open voice assistant')} aria-expanded={open}>
       {open ? <X size={21} /> : <Mic size={21} />}
     </button>
   </>;

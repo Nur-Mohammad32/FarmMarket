@@ -40,11 +40,11 @@ Profiles, role selection and activity stay in this browser. The phone number is 
 - Group selling, transport estimates, storage and collection-centre listings.
 - Sales records, payment tracking and CSV export.
 - Sell-or-wait and glut alerts, buyer payment-history summaries, buyer grade-reference photos and Bangla SMS previews.
-- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a role-aware fixed voice-assistant demo that does not use a microphone.
+- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a bilingual voice assistant with browser speech input and role-specific examples.
 - English/Bangla interface toggle.
 - Responsive layouts and browser-local data persistence.
 
-Prices, buyers, providers, facilities, Admin metrics and offline weather are local illustrative records, not live market data. Buyer recommendations use a simple local rule, and the dashboard does not have completed buyer-order or payment data; order completion, pickup and payment recording are not implemented. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. The voice assistant uses a fixed sample conversation and does not access the microphone.
+Prices, buyers, providers, facilities, Admin metrics and offline weather are local illustrative records, not live market data. Buyer recommendations use a simple local rule, and the dashboard does not have completed buyer-order or payment data; order completion, pickup and payment recording are not implemented. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. The voice assistant transcribes speech only in supported browsers, and the browser's speech service may process audio externally; FarmMarket does not save audio or transcripts.
 
 ## Project structure
 
