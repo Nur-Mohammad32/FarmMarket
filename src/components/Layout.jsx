@@ -79,11 +79,39 @@ export function MobileNav() {
   return <nav className="mobile-nav" aria-label={language === 'bn' ? 'প্রধান নেভিগেশন' : 'Main navigation'}>{items.map((item) => <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => navigate(item.id)}><item.icon size={19} /><span>{language === 'bn' ? item.bn : item.en}</span></button>)}</nav>;
 }
 
+const assistantSamples = {
+  farmer: {
+    speakerEn: 'Farmer', speakerBn: 'কৃষক',
+    questionEn: 'Which offer leaves me with more money?', questionBn: 'কোন অফারে আমার বেশি টাকা থাকবে?',
+    answerEn: 'Compare each offer’s price and terms on the Offers page. Check all costs before accepting.',
+    answerBn: 'অফার পাতায় প্রতিটি প্রস্তাবের দাম ও শর্ত মিলিয়ে দেখুন। কোনো প্রস্তাব গ্রহণের আগে সব খরচ যাচাই করুন।'
+  },
+  buyer: {
+    speakerEn: 'Buyer', speakerBn: 'ক্রেতা',
+    questionEn: 'How do I compare produce lots?', questionBn: 'কীভাবে ফসলের লট তুলনা করব?',
+    answerEn: 'Compare quantity, grade, pickup area and price terms. This demo does not place an order.',
+    answerBn: 'পরিমাণ, মান, সংগ্রহের এলাকা ও দামের শর্ত তুলনা করুন। এই ডেমো কোনো অর্ডার করে না।'
+  },
+  sahayak: {
+    speakerEn: 'Sahayak', speakerBn: 'সহায়ক',
+    questionEn: 'How should I help a farmer?', questionBn: 'কৃষককে কীভাবে সহায়তা করব?',
+    answerEn: 'Verify details with the farmer and get their consent before entering or changing information.',
+    answerBn: 'কৃষকের সঙ্গে তথ্য যাচাই করুন এবং কোনো তথ্য যোগ বা পরিবর্তনের আগে তাঁর সম্মতি নিন।'
+  },
+  admin: {
+    speakerEn: 'Admin', speakerBn: 'অ্যাডমিন',
+    questionEn: 'What should I verify?', questionBn: 'কোন তথ্য যাচাই করব?',
+    answerEn: 'Check submitted details against their source. This demo does not save verification decisions.',
+    answerBn: 'জমা দেওয়া তথ্য মূল উৎসের সঙ্গে মিলিয়ে দেখুন। এই ডেমোতে যাচাইয়ের সিদ্ধান্ত সংরক্ষিত হয় না।'
+  }
+};
+
 export function VoiceAssistant() {
-  const { language } = useApp();
+  const { language, data } = useApp();
   const [open, setOpen] = useState(false);
   const [showConversation, setShowConversation] = useState(false);
   const bn = language === 'bn';
+  const sample = assistantSamples[data.role] || assistantSamples.farmer;
   return <>
     {open && <section className="voice-assistant-panel demo-voice-panel" role="dialog" aria-modal="false" aria-labelledby="voice-assistant-title" lang={language}>
       <header className="voice-assistant-header">
@@ -94,7 +122,7 @@ export function VoiceAssistant() {
         <Notice title={bn ? 'শুধু নমুনা' : 'Illustrative demo'}>{bn ? 'এটি আগে থেকে লেখা উদাহরণ। আপনার কথা শোনা বা কোনো কাজ সংরক্ষণ করা হয় না।' : 'This is a fixed example. Nothing is recorded or saved.'}</Notice>
         {!showConversation
           ? <Button className="demo-conversation-button" onClick={() => setShowConversation(true)}>{bn ? 'নমুনা কথোপকথন দেখুন' : 'Show demo conversation'}</Button>
-          : <div className="demo-conversation" aria-live="polite"><p><strong>{bn ? 'কৃষক' : 'Farmer'}</strong><span>{bn ? 'কোন অফারে আমার বেশি টাকা থাকবে?' : 'Which offer leaves me with more money?'}</span></p><p><strong>{bn ? 'সহায়ক' : 'Assistant'}</strong><span>{bn ? 'অফার পাতায় প্রতিটি প্রস্তাবের দাম ও শর্ত মিলিয়ে দেখুন। কোনো প্রস্তাব গ্রহণের আগে সব খরচ যাচাই করুন।' : 'Compare each offer’s price and terms on the Offers page. Check all costs before accepting.'}</span></p></div>}
+          : <div className="demo-conversation" aria-live="polite"><p><strong>{bn ? sample.speakerBn : sample.speakerEn}</strong><span>{bn ? sample.questionBn : sample.questionEn}</span></p><p><strong>{bn ? 'সহায়ক' : 'Assistant'}</strong><span>{bn ? sample.answerBn : sample.answerEn}</span></p></div>}
       </div>
     </section>}
     <button className={`voice-assistant-launcher ${open ? 'is-open' : ''}`} type="button" onClick={() => setOpen(!open)} aria-label={open ? (bn ? 'সহায়ক বন্ধ করুন' : 'Close voice assistant') : (bn ? 'কণ্ঠ সহায়ক খুলুন' : 'Open voice assistant')} aria-expanded={open}>

@@ -40,7 +40,7 @@ Profiles, role selection and activity stay in this browser. The phone number is 
 - Group selling, transport estimates, storage and collection-centre listings.
 - Sales records, payment tracking and CSV export.
 - Sell-or-wait and glut alerts, buyer payment-history summaries, buyer grade-reference photos and Bangla SMS previews.
-- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a fixed sample voice-assistant conversation.
+- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a role-aware fixed voice-assistant demo that does not use a microphone.
 - English/Bangla interface toggle.
 - Responsive layouts and browser-local data persistence.
 

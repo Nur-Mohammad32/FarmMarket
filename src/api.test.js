@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { kg, localizeMessage, money, statusLabel } from './utils.js';
+import { createId, kg, localizeMessage, money, statusLabel } from './utils.js';
 
 const storage = new Map();
 globalThis.localStorage = {
@@ -16,6 +16,17 @@ test('prototype validation messages support Bangla and English', async () => {
   assert.equal((await api.bootstrap()).role, 'farmer');
   assert.equal(localizeMessage('bn', message), 'ফসল, বাজার ও শূন্যের বেশি দাম দিতে হবে।');
   assert.equal(localizeMessage('en', message), message);
+});
+
+test('local record IDs work when crypto.randomUUID is unavailable', () => {
+  const id = createId({
+    getRandomValues: (bytes) => {
+      bytes.fill(0);
+      return bytes;
+    }
+  });
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.match(createId({}), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
 
 test('known prototype locations and market labels localize while names remain unchanged', () => {

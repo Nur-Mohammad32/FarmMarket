@@ -1,4 +1,5 @@
 import { createSeed, DEMO_RECEIPT_RESULT, DEMO_RECEIPT_TEXT } from './data/seed.js';
+import { createId } from './utils.js';
 
 const STORAGE_KEY = 'farmmarket-workspace-v1';
 let database;
@@ -8,7 +9,7 @@ const number = (value, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 const clean = (value, max = 300) => String(value ?? '').trim().slice(0, max);
-const makeId = (prefix) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+const makeId = (prefix) => `${prefix}-${createId().slice(0, 8)}`;
 const today = () => new Date().toISOString().slice(0, 10);
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const perKg = (price) => number(price.price) / (price.unit === 'maund' ? 40 : 1);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 import { AppContext } from './context';
 import { api } from './api';
-import { localizeMessage } from './utils';
+import { createId, localizeMessage } from './utils';
 import { Sidebar, Topbar, MobileNav, VoiceAssistant, HelpPage } from './components/Layout';
 import ModalManager from './components/Modals';
 import { Skeleton } from './components/UI';
@@ -40,7 +40,7 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const toast = useCallback((message, tone = 'info') => {
-    const id = crypto.randomUUID();
+    const id = createId();
     setToasts((current) => [...current, { id, message: localizeMessage(language, message), tone }]);
     setTimeout(() => setToasts((current) => current.filter((item) => item.id !== id)), 4500);
   }, [language]);
@@ -132,7 +132,7 @@ export default function App() {
         <main className="main-shell"><Page /></main>
         <MobileNav />
       </div>
-      {data.role === 'farmer' && <VoiceAssistant />}
+      <VoiceAssistant />
       <ModalManager />
       <div className="toast-container">{toasts.map((item) => <div className={`toast ${item.tone}`} key={item.id}>{item.tone === 'success' ? <CheckCircle2 size={17} /> : item.tone === 'error' || item.tone === 'warning' ? <AlertTriangle size={17} /> : <Info size={17} />}<span>{item.message}</span><button onClick={() => setToasts((current) => current.filter((toast) => toast.id !== item.id))}><X size={14} /></button></div>)}</div>
     </div>
