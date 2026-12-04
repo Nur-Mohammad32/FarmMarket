@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, ClipboardList, UserPlus } from 'lucide-react';
 import { useApp } from '../context';
 import { Badge, Button, Card, Field, Input, Notice, PageHeader, Select } from '../components/UI';
-import { kg } from '../utils';
+import { kg, localizeMessage, shortDate } from '../utils';
 
 const initialFarmers = [
   { id: 'farmer-rahima', name: 'Rahima Begum', phone: '017•• ••• 219', location: 'Narendrapur, Jashore' },
@@ -71,7 +71,7 @@ export default function Sahayak() {
           </form>
           <div className="sahayak-farmer-list">
             <strong>{bn ? 'কৃষক তালিকা' : 'Farmer roster'}</strong>
-            {farmers.map((farmer) => <div key={farmer.id}><span>{farmer.name}<small>{farmer.location}</small></span><small>{farmer.phone}</small></div>)}
+            {farmers.map((farmer) => <div key={farmer.id}><span>{farmer.name}<small>{bn ? localizeMessage(language, farmer.location) : farmer.location}</small></span><small>{farmer.phone}</small></div>)}
           </div>
         </Card>
 
@@ -80,10 +80,10 @@ export default function Sahayak() {
           <form className="sahayak-form" onSubmit={recordPickup}>
             <Field label={bn ? 'সহায়কের নাম' : 'Sahayak name'} required><Input required value={sahayakName} onChange={(event) => setSahayakName(event.target.value)} /></Field>
             <Field label={bn ? 'কৃষক' : 'Farmer'}><Select value={pickupForm.farmerId} onChange={(event) => setPickupForm((current) => ({ ...current, farmerId: event.target.value }))}>{farmers.map((farmer) => <option value={farmer.id} key={farmer.id}>{farmer.name}</option>)}</Select></Field>
-            <Field label={bn ? 'ফসল' : 'Crop'} required><Input required value={pickupForm.crop} onChange={(event) => setPickupForm((current) => ({ ...current, crop: event.target.value }))} /></Field>
+            <Field label={bn ? 'ফসল' : 'Crop'} required><Input required value={bn ? localizeMessage(language, pickupForm.crop) : pickupForm.crop} onChange={(event) => setPickupForm((current) => ({ ...current, crop: event.target.value }))} /></Field>
             <Field label={bn ? 'সংগ্রহের তারিখ' : 'Pickup date'} required><Input required type="date" value={pickupForm.pickupDate} onChange={(event) => setPickupForm((current) => ({ ...current, pickupDate: event.target.value }))} /></Field>
             <Field label={bn ? 'ওজন (কেজি)' : 'Weight (kg)'} required><Input required type="number" min="1" value={pickupForm.weightKg} onChange={(event) => setPickupForm((current) => ({ ...current, weightKg: event.target.value }))} /></Field>
-            <Field label={bn ? 'গ্রেড' : 'Grade'}><Select value={pickupForm.grade} onChange={(event) => setPickupForm((current) => ({ ...current, grade: event.target.value }))}><option>A</option><option>B</option><option>Standard</option><option>Mixed</option></Select></Field>
+            <Field label={bn ? 'গ্রেড' : 'Grade'}><Select value={pickupForm.grade} onChange={(event) => setPickupForm((current) => ({ ...current, grade: event.target.value }))}><option value="A">A</option><option value="B">B</option><option value="Standard">{bn ? 'সাধারণ' : 'Standard'}</option><option value="Mixed">{bn ? 'মিশ্র' : 'Mixed'}</option></Select></Field>
             <Button type="submit" icon={ClipboardList}>{bn ? 'নিশ্চিতকরণের জন্য রেকর্ড করুন' : 'Record for farmer confirmation'}</Button>
           </form>
         </Card>
@@ -93,7 +93,7 @@ export default function Sahayak() {
         <div className="sahayak-section-heading"><ClipboardList size={19} /><div><h2>{bn ? 'নির্ধারিত সংগ্রহ' : 'Assigned pickups'}</h2><p>{bn ? 'সহায়কের দেওয়া সব তথ্য কৃষকের নিশ্চিতকরণ না হওয়া পর্যন্ত খসড়া।' : 'Entries remain drafts until confirmed by each farmer.'}</p></div></div>
         <div className="sahayak-pickup-list">
           {pickups.map((pickup) => <article key={pickup.id}>
-            <div><strong>{pickup.farmerName} · {pickup.crop}</strong><small>{pickup.pickupDate} · {kg(pickup.weightKg)} · {bn ? 'গ্রেড' : 'Grade'} {pickup.grade}</small></div>
+            <div><strong>{pickup.farmerName} · {bn ? localizeMessage(language, pickup.crop) : pickup.crop}</strong><small>{shortDate(pickup.pickupDate)} · {kg(pickup.weightKg)} · {bn ? 'গ্রেড' : 'Grade'} {pickup.grade}</small></div>
             <div className="sahayak-record-meta"><small>{bn ? `সহায়ক ${pickup.enteredBy} লিখেছেন` : `Entered by Sahayak ${pickup.enteredBy}`}</small><Badge tone="amber"><CheckCircle2 size={12} /> {bn ? 'কৃষকের নিশ্চিতকরণ বাকি' : 'Needs farmer confirmation'}</Badge></div>
           </article>)}
         </div>

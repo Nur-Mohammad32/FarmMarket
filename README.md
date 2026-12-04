@@ -28,23 +28,23 @@ GitHub Actions builds and publishes every push to the `release` branch. The repo
 
 ## Profiles and roles
 
-New users choose a Farmer or Buyer profile, then enter their name and Bangladesh mobile number and choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional for farmers; buyers can record crop interests. The role can be switched from the sidebar.
+New users choose a Farmer or Buyer profile, then enter their name and Bangladesh mobile number and choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional for farmers; buyers can record crop interests. The top-bar demo role switch also previews the Sahayak and Admin screens; it is not authentication or role-based access control.
 
 Profiles, role selection and activity stay in this browser. The phone number is not sent anywhere and is not verified. This is not an account or sign-in system; buyer listings and offers are not shared with other users or devices. Clearing this browser's site data clears the saved profile and activity.
 
 ## Features
 
-- Farmer dashboard, harvest listings and crop planner; buyer role with local produce browsing and offer tracking.
+- Farmer dashboard, harvest listings and crop planner; buyer dashboard with local lot recommendations, produce browsing, lot details, offer tracking and an orders-and-payments placeholder; illustrative Admin dashboard.
 - Market price history and net-proceeds comparisons.
 - Buyer offers, negotiation and farmer-confirmed workflows.
 - Group selling, transport estimates, storage and collection-centre listings.
 - Sales records, payment tracking and CSV export.
 - Sell-or-wait and glut alerts, buyer payment-history summaries, buyer grade-reference photos and Bangla SMS previews.
-- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and Bangla voice questions where browser speech recognition is supported.
+- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a fixed sample voice-assistant conversation.
 - English/Bangla interface toggle.
 - Responsive layouts and browser-local data persistence.
 
-Prices, buyers, providers, facilities and offline weather are local reference records, not live market data. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. Browser speech recognition uses the Web Speech API (`bn-BD`) where available; availability and transcription quality vary, and some browsers may send audio to their speech service. Review the transcript before submitting it.
+Prices, buyers, providers, facilities, Admin metrics and offline weather are local illustrative records, not live market data. Buyer recommendations use a simple local rule, and the dashboard does not have completed buyer-order or payment data; order completion, pickup and payment recording are not implemented. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. The voice assistant uses a fixed sample conversation and does not access the microphone.
 
 ## Project structure
 

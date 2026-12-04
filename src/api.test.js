@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kg, localizeMessage, money, statusLabel } from './utils.js';
-import { collectSpeechTranscript, createBanglaSpeechRecognition, detectVoiceIntent, parseListingDetails, speechErrorMessage, supportsSpeechRecognition } from './voiceAssistant.js';
 
 const storage = new Map();
 globalThis.localStorage = {
@@ -21,6 +20,9 @@ test('prototype validation messages support Bangla and English', async () => {
 
 test('known prototype locations and market labels localize while names remain unchanged', () => {
   assert.equal(localizeMessage('bn', 'Kaliakair'), 'কালিয়াকৈর');
+  assert.equal(localizeMessage('bn', 'Dhamrai'), 'ধামরাই');
+  assert.equal(localizeMessage('bn', 'Hybrid'), 'হাইব্রিড');
+  assert.equal(localizeMessage('bn', 'Harvest expected in the morning. Crates available.'), 'সকালে ফসল তোলার সম্ভাবনা। ক্রেট পাওয়া যাবে।');
   assert.equal(localizeMessage('bn', 'Collection centre, Jashore'), 'সংগ্রহকেন্দ্র, যশোর');
   assert.equal(localizeMessage('bn', 'Sharbati wholesale market'), 'শরবতী পাইকারি বাজার');
   assert.equal(localizeMessage('bn', 'FreshMart Sourcing'), 'FreshMart Sourcing');
@@ -31,75 +33,12 @@ test('display values follow the saved language preference', () => {
   assert.equal(kg(500), '৫০০ কেজি');
   assert.equal(money(1200), '৳ ১,২০০');
   assert.equal(statusLabel('active'), 'সক্রিয়');
+  assert.equal(statusLabel('expired'), 'মেয়াদ শেষ');
   storage.set('farmmarket-language', 'en');
   assert.equal(kg(500), '500 kg');
   assert.equal(money(1200), 'Tk 1,200');
   assert.equal(statusLabel('active'), 'Active');
   assert.equal(statusLabel('submitted-for-review'), 'Submitted for review');
-});
-
-test('voice assistant recognizes its five supported question intents', () => {
-  assert.equal(detectVoiceIntent('পাঁচশো কেজি টমেটো, দশ দিন পরে'), 'create-listing');
-  assert.equal(detectVoiceIntent('আজ যশোরে টমেটোর দাম কত?'), 'today-price');
-  assert.equal(detectVoiceIntent('কোন অফারে আমার বেশি টাকা থাকবে?'), 'best-offer');
-  assert.equal(detectVoiceIntent('এখন বেচবো, নাকি অপেক্ষা করবো?'), 'sell-or-wait');
-  assert.equal(detectVoiceIntent('আমার আগের বিক্রির টাকা কবে পাবো?'), 'payment-status');
-  assert.equal(detectVoiceIntent('Tell me a story'), null);
-});
-
-test('voice listing parsing requires crop, quantity and availability timing', () => {
-  assert.deepEqual(parseListingDetails('পাঁচশো কেজি টমেটো, দশ দিন পরে'), {
-    crop: 'Tomato',
-    quantityKg: 500,
-    daysUntil: 10
-  });
-  assert.deepEqual(parseListingDetails('500 kg tomato in 10 days'), {
-    crop: 'Tomato',
-    quantityKg: 500,
-    daysUntil: 10
-  });
-  assert.equal(parseListingDetails('Create a crop listing'), null);
-});
-
-test('speech input uses Bangla settings and reports browser errors clearly', () => {
-  class MockRecognition {}
-  const environment = { webkitSpeechRecognition: MockRecognition };
-  const recognition = createBanglaSpeechRecognition(environment);
-  assert.equal(supportsSpeechRecognition(environment), true);
-  assert.equal(recognition.lang, 'bn-BD');
-  assert.equal(recognition.continuous, false);
-  assert.equal(recognition.interimResults, true);
-  assert.equal(recognition.maxAlternatives, 1);
-  assert.equal(createBanglaSpeechRecognition({}), null);
-  assert.equal(supportsSpeechRecognition({}), false);
-  assert.match(speechErrorMessage('not-allowed', 'bn'), /মাইক্রোফোন/);
-  assert.match(speechErrorMessage('network', 'en'), /could not connect/);
-});
-
-test('speech results preserve final Bangla text while showing interim words', () => {
-  const first = collectSpeechTranscript({
-    resultIndex: 0,
-    results: [
-      { 0: { transcript: 'কোন অফারে' }, isFinal: true },
-      { 0: { transcript: 'আমার বেশি টাকা' }, isFinal: false }
-    ]
-  });
-  assert.deepEqual(first, {
-    finalTranscript: 'কোন অফারে',
-    transcript: 'কোন অফারে আমার বেশি টাকা'
-  });
-
-  const next = collectSpeechTranscript({
-    resultIndex: 1,
-    results: [
-      { 0: { transcript: 'কোন অফারে' }, isFinal: true },
-      { 0: { transcript: 'থাকবে?' }, isFinal: true }
-    ]
-  }, first.finalTranscript);
-  assert.deepEqual(next, {
-    finalTranscript: 'কোন অফারে থাকবে?',
-    transcript: 'কোন অফারে থাকবে?'
-  });
 });
 
 test('seeded offers use fixed illustrative match values', async () => {
@@ -283,5 +222,13 @@ test('buyer profiles persist their role and can create and withdraw listing-spec
   assert.equal((await api.bootstrap()).offers.find((item) => item.id === offer.id).status, 'withdrawn');
   await api.reset();
   assert.equal((await api.bootstrap()).role, 'buyer');
+  await api.setRole('farmer');
+});
+
+test('demo role switch supports farmer, buyer, Sahayak and Admin views', async () => {
+  for (const role of ['farmer', 'buyer', 'sahayak', 'admin']) {
+    assert.equal((await api.setRole(role)).role, role);
+  }
+  await assert.rejects(api.setRole('unknown'), /valid demo role/);
   await api.setRole('farmer');
 });

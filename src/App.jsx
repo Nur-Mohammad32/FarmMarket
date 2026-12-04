@@ -11,16 +11,21 @@ import Harvest from './pages/Harvest';
 import Compare from './pages/Compare';
 import Prices from './pages/Prices';
 import Buyers from './pages/Buyers';
+import BuyerHome from './pages/BuyerHome';
 import BuyerDashboard from './pages/BuyerDashboard';
+import BuyerOffers from './pages/BuyerOffers';
+import BuyerOrders from './pages/BuyerOrders';
 import Groups from './pages/Groups';
 import { Transport, Planner, Storage } from './pages/Operations';
 import Records from './pages/Records';
 import Inputs from './pages/Inputs';
 import Sahayak from './pages/Sahayak';
 import Onboarding from './pages/Onboarding';
+import Admin from './pages/Admin';
 
-const pages = { dashboard: Dashboard, harvest: Harvest, compare: Compare, prices: Prices, buyers: Buyers, 'buyer-dashboard': BuyerDashboard, groups: Groups, transport: Transport, planner: Planner, storage: Storage, records: Records, inputs: Inputs, sahayak: Sahayak, help: HelpPage };
+const pages = { dashboard: Dashboard, harvest: Harvest, compare: Compare, prices: Prices, buyers: Buyers, 'buyer-home': BuyerHome, 'buyer-dashboard': BuyerDashboard, 'buyer-offers': BuyerOffers, 'buyer-orders': BuyerOrders, groups: Groups, transport: Transport, planner: Planner, storage: Storage, records: Records, inputs: Inputs, sahayak: Sahayak, admin: Admin, help: HelpPage };
 const validPage = (value) => pages[value] ? value : 'dashboard';
+const buyerPages = new Set(['buyer-home', 'buyer-dashboard', 'buyer-offers', 'buyer-orders']);
 
 export default function App() {
   const [data, setData] = useState(null);
@@ -89,14 +94,13 @@ export default function App() {
     try {
       const next = await api.setRole(nextRole);
       setData(next);
-      const destination = nextRole === 'buyer' ? 'buyer-dashboard' : 'dashboard';
+      const destination = { farmer: 'dashboard', buyer: 'buyer-home', sahayak: 'sahayak', admin: 'admin' }[nextRole];
       setPage(destination);
       setPageParams({});
       setMobileOpen(false);
       window.history.pushState(null, '', `#${destination}`);
-      toast(language === 'bn'
-        ? nextRole === 'buyer' ? 'ক্রেতা মোডে পরিবর্তন করা হয়েছে' : 'কৃষক মোডে পরিবর্তন করা হয়েছে'
-        : nextRole === 'buyer' ? 'Switched to buyer mode' : 'Switched to farmer mode', 'success');
+      const roleName = { farmer: ['কৃষক', 'farmer'], buyer: ['ক্রেতা', 'buyer'], sahayak: ['সহায়ক', 'Sahayak'], admin: ['অ্যাডমিন', 'Admin'] }[nextRole];
+      toast(language === 'bn' ? `${roleName[0]} ডেমো মোডে পরিবর্তন করা হয়েছে` : `Switched to ${roleName[1]} demo mode`, 'success');
     } catch (switchError) {
       toast(switchError.message, 'error');
     }
@@ -105,15 +109,14 @@ export default function App() {
   const apiAction = useCallback(async (action, id, body = {}) => api.action(action, id, body), []);
   const apiReset = useCallback(async () => { await api.reset(); const next = await refresh(); const forecast = await api.weather(next.farmer.location); setWeather(forecast); }, [refresh]);
 
-  const visiblePage = data?.role === 'buyer'
-    ? (page === 'help' ? 'help' : 'buyer-dashboard')
-    : page === 'buyer-dashboard' ? 'dashboard' : page;
+  const rolePage = { farmer: buyerPages.has(page) ? 'dashboard' : page, buyer: buyerPages.has(page) ? page : 'buyer-home', sahayak: 'sahayak', admin: 'admin' };
+  const visiblePage = page === 'help' ? 'help' : rolePage[data?.role] || 'dashboard';
   const context = useMemo(() => ({ data, weather, loading, page: visiblePage, pageParams, language, modal, setModal, navigate, setLanguage, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole }), [data, weather, loading, visiblePage, pageParams, language, modal, navigate, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole]);
   if (loading) return <Skeleton language={language} />;
   if (error || !data) return <div className="loading-screen" lang={language}><div className="loading-logo">F</div><h2>{language === 'bn' ? 'আপনার খামারের তথ্য লোড করা যায়নি' : 'We couldn’t load your farm data'}</h2><p>{error ? localizeMessage(language, error) : language === 'bn' ? 'অনুগ্রহ করে পৃষ্ঠাটি রিলোড করে আবার চেষ্টা করুন।' : 'Please reload and try again.'}</p><button className="btn btn-primary" onClick={() => window.location.reload()}>{language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again'}</button></div>;
   if (!data.farmer.onboardingComplete) return <Onboarding language={language} setLanguage={setLanguage} onComplete={(profile) => {
     setData(profile);
-    const destination = profile.role === 'buyer' ? 'buyer-dashboard' : 'dashboard';
+    const destination = profile.role === 'buyer' ? 'buyer-home' : 'dashboard';
     setPage(destination);
     window.history.replaceState(null, '', `#${destination}`);
     api.weather(profile.farmer.location).then(setWeather).catch((err) => setError(err.message));
@@ -129,7 +132,7 @@ export default function App() {
         <main className="main-shell"><Page /></main>
         <MobileNav />
       </div>
-      <VoiceAssistant />
+      {data.role === 'farmer' && <VoiceAssistant />}
       <ModalManager />
       <div className="toast-container">{toasts.map((item) => <div className={`toast ${item.tone}`} key={item.id}>{item.tone === 'success' ? <CheckCircle2 size={17} /> : item.tone === 'error' || item.tone === 'warning' ? <AlertTriangle size={17} /> : <Info size={17} />}<span>{item.message}</span><button onClick={() => setToasts((current) => current.filter((toast) => toast.id !== item.id))}><X size={14} /></button></div>)}</div>
     </div>

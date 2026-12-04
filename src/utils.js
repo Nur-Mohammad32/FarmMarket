@@ -17,7 +17,7 @@ const messagesBn = {
   'after est. costs': 'আনুমানিক খরচ বাদে',
   'farm gate': 'খামারদর', 'local market': 'স্থানীয় বাজার', 'wholesale market': 'পাইকারি বাজার',
   Jashore: 'যশোর', Dhaka: 'ঢাকা', Bogura: 'বগুড়া', Gazipur: 'গাজীপুর',
-  Kaliakair: 'কালিয়াকৈর', Narendrapur: 'নরেন্দ্রপুর',
+  Kaliakair: 'কালিয়াকৈর', Dhamrai: 'ধামরাই', Savar: 'সাভার', Narendrapur: 'নরেন্দ্রপুর',
   Sharsha: 'শার্শা', 'Jashore Sadar': 'যশোর সদর', 'Karwan Bazar': 'কারওয়ান বাজার',
   'Jashore local market': 'যশোর স্থানীয় বাজার', 'Sharbati wholesale market': 'শরবতী পাইকারি বাজার',
   'Bogura wholesale market': 'বগুড়া পাইকারি বাজার', 'Jashore wholesale market': 'যশোর পাইকারি বাজার',
@@ -167,7 +167,7 @@ export const cropEmoji = (crop = '') => ({
   tomato: '🍅', potato: '🥔', onion: '🧅', rice: '🌾', mango: '🥭', banana: '🍌'
 }[crop.toLowerCase()] || '🌱');
 const statusLabelsBn = {
-  active: 'সক্রিয়', accepted: 'গৃহীত', available: 'উপলভ্য', declined: 'প্রত্যাখ্যাত', withdrawn: 'প্রত্যাহার করা হয়েছে',
+  active: 'সক্রিয়', accepted: 'গৃহীত', available: 'উপলভ্য', declined: 'প্রত্যাখ্যাত', expired: 'মেয়াদ শেষ', withdrawn: 'প্রত্যাহার করা হয়েছে',
   'confirmed-by-farmer': 'কৃষক নিশ্চিত করেছেন', forming: 'গঠনাধীন', 'farm-gate': 'খামারদর', negotiating: 'দর-কষাকষি চলছে',
   'needs-review': 'পর্যালোচনা প্রয়োজন', 'submitted-for-review': 'পর্যালোচনার জন্য জমা হয়েছে', paid: 'পরিশোধিত', partial: 'আংশিক পরিশোধিত',
   pending: 'অপেক্ষমাণ', planned: 'পরিকল্পিত', retail: 'খুচরা', standard: 'সাধারণ',

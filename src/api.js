@@ -15,7 +15,7 @@ const perKg = (price) => number(price.price) / (price.unit === 'maund' ? 40 : 1)
 const NO_DEMO_MATCH = { score: 0, reasons: ['No illustrative match score is available for this offer.'] };
 
 function normalizeStoredCopy(db) {
-  if (!['farmer', 'buyer'].includes(db.role)) db.role = 'farmer';
+  if (!['farmer', 'buyer', 'sahayak', 'admin'].includes(db.role)) db.role = 'farmer';
   const replace = (value, replacements) => replacements[value] || value;
   const sourceNames = {
     'Jashore market committee (demo)': 'Jashore market committee',
@@ -442,7 +442,7 @@ export const api = {
   bootstrap: async () => bootstrap(),
   register: async (profile) => register(profile),
   setRole: async (role) => {
-    if (!['farmer', 'buyer'].includes(role)) throw new Error('Choose a valid profile type.');
+    if (!['farmer', 'buyer', 'sahayak', 'admin'].includes(role)) throw new Error('Choose a valid demo role.');
     const db = getDatabase();
     db.role = role;
     saveDatabase();
