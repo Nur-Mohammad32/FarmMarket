@@ -24,7 +24,7 @@ npm run preview
 
 ## Publish as a website
 
-The GitHub Actions workflow builds and publishes the `release` branch to GitHub Pages. Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** in the repository, then push the deployment setup to `release`. The public site URL will be `https://nur-mohammad32.github.io/FarmMarket/`.
+GitHub Actions builds and publishes every push to the `release` branch. The repository's Pages source must be set to **GitHub Actions**. The public site URL is `https://nur-mohammad32.github.io/FarmMarket/`.
 
 ## Profiles and roles
 
