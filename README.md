@@ -1,81 +1,87 @@
-# ফার্মমার্কেট
+# ফার্মমার্কেট (FarmMarket)
 
-**From harvest to fair price.** A responsive, browser-based farm-to-market decision-support app for comparing market prices, buyer offers and selling costs before deciding where and when to sell.
+**From harvest to fair price.** A marketplace that helps smallholder vegetable farmers in Bangladesh compare buyer offers by the money they actually keep after costs, find buyers before harvest, and sell together in larger lots.
 
-The app runs entirely in the browser. There is no backend, database server, server-side authentication, SMS, or payment service. Profile and activity data are stored in the browser's `localStorage` on the current device.
+**Live demo:** https://farm-market-sigma.vercel.app/
 
-## Get started
+Aethermind 2026 · Category 2.1 Agriculture (Agritech) · UN SDG Target 2.3
 
-Requirements: Node.js 20+ and npm.
+> **Round 1 note:** this repository contains only the static, frontend-only mockup and documentation (rulebook 5.3). All data is illustrative, and AI features are shown with fixed examples. Backend, database and AI code will be built during 11–20 December 2026.
 
-```bash
-npm install
-npm run dev
-```
+## The problem
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
+Small vegetable farmers usually decide where to sell after the crop is cut, with a single price quote from a local trader and no way to compare options. Three gaps meet at that moment:
 
-To create a production build and preview it locally:
+- **Information:** no comparable, cost-adjusted prices, and mixed units such as a 60 kg "maund".
+- **Scale:** lots too small for supershops, processors or a full truck.
+- **Timing:** no buyer lined up before harvest, so produce is sold under pressure or lost in gluts.
 
-```bash
-npm run build
-npm run preview
-```
+## How it works
 
-## Publish as a website
+1. **List:** the farmer lists a crop about 10 days before harvest (crop, kg, harvest date).
+2. **Match:** the lot is shown to suitable, verified buyers.
+3. **Offer:** buyers send offers with price, quantity, pickup and payment terms; the service fee is shown upfront.
+4. **Compare:** the farmer sees offers ranked by **money in hand** after transport, commission and payment time, then accepts, counters or declines. Neighbours can combine produce into a group lot.
+5. **Pickup:** a local field agent (Sahayak) records weight and grade; small orders use self-service weighing with a scale photo.
+6. **Payment:** the buyer pays the farmer directly by bKash or bank; the farmer confirms receipt.
 
-GitHub Actions builds and publishes every push to the `release` branch. The repository's Pages source must be set to **GitHub Actions**. The public site URL is `https://nur-mohammad32.github.io/FarmMarket/`.
+The farmer always makes the final decision. FarmMarket never forces a sale or guarantees a price.
 
-## Deploy to Vercel
+## Roles
 
-Import `Nur-Mohammad32/FarmMarket` into Vercel and select `release` as the production branch. Use the Vite preset with the repository root as the project directory; the default build command is `npm run build` and the output directory is `dist`. No environment variables are required. Leave `VITE_BASE_PATH` unset so the app uses `/` on Vercel; the GitHub Pages workflow sets its own base path independently.
+| Role | What they do |
+| --- | --- |
+| Farmer | Lists crops, compares offers, sells individually or in a group. Always free. |
+| Buyer | Supershops, processors, caterers and wholesalers. Browse lots and make offers. |
+| Sahayak | Local field agent who onboards farmers and checks weight and grade at pickup. |
+| Admin | Platform team that verifies buyers, reviews flagged prices and handles billing. |
 
-The app is browser-only: profile data and the PIN stay in each browser's local storage and are not shared across devices. The Vercel deployment does not add server-side authentication or a database.
+## Business model
 
-## Profiles and roles
+Buyers pay a crop-based service fee only when a sale is completed: 1% for low-value crops, 1.5% for regular vegetables and 2% for high-value crops. There are no subscriptions, and farmers never pay. Buyers pay farmers directly; the platform invoices its fee monthly.
 
-New users choose a Farmer or Buyer profile, then enter their name and Bangladesh mobile number and choose a division, district and upazila/thana. Union/ward and village/area details make the address more specific. Farm size and crop preferences are optional for farmers; buyers can record crop interests. The top-bar demo role switch also previews the Sahayak and Admin screens; it is not authentication or role-based access control.
+## Features in this mockup
 
-Registration requires a 4-digit PIN, and sign-in uses the registered mobile number and PIN. The phone number stays in this browser and is not verified. The PIN is stored as a salted hash in this browser and is not sent to or verified by a server. This local PIN gate is not server-based account security; someone with access to the browser's local data can bypass it. Profiles and activity stay on this device and are not shared with other users. Logging out keeps the profile and activity saved and returns to the PIN sign-in screen; the language preference remains saved. Clearing this browser's site data also clears saved data. Existing profiles created before PIN sign-in was added will be prompted to set a PIN.
+- **Farmers:** simple home screen with the best offer and alerts, crop listing, offer comparison by net proceeds, group selling, sales records with CSV export.
+- **Buyers:** upcoming lots with recommendations, lot details with a grade reference photo, offers with the fee shown upfront, offer tracking.
+- **Decision support (illustrative):** sell-or-wait card, glut warning, buyer payment-reliability summary, price-review flags.
+- **Sahayak and Admin:** illustrative screens for field work, buyer verification, fee invoices and platform metrics.
+- **Accessibility:** Bangla and English interface, responsive layout for mobile, voice assistant demo.
+- **Local profiles:** onboarding with Bangladesh location data and a 4-digit PIN; all data stays in the browser.
 
-## Features
+### Try the demo
 
-- Farmer dashboard, harvest listings and crop planner; buyer dashboard with local lot recommendations, produce browsing, lot details, offer tracking and an orders-and-payments placeholder; illustrative Admin dashboard.
-- Market price history and net-proceeds comparisons.
-- Buyer offers, negotiation and farmer-confirmed workflows.
-- Group selling, transport estimates, storage and collection-centre listings.
-- Sales records, payment tracking and CSV export.
-- Sell-or-wait and glut alerts, buyer payment-history summaries, buyer grade-reference photos and Bangla SMS previews.
-- Sahayak field-agent screens (temporary screen state only), a pre-filled voice-listing form that requires farmer confirmation, and a bilingual voice assistant with browser speech input and role-specific examples.
-- English/Bangla interface toggle.
-- Browser-local 4-digit PIN sign-in for farmer and buyer profiles.
-- Responsive layouts and browser-local data persistence.
+1. Open the [live demo](https://farm-market-sigma.vercel.app/) and create a local profile. Nothing is verified or sent anywhere.
+2. As a **farmer**, use Home, Sell, Offers and My account.
+3. Use the **demo role switch** in the top bar to view the Buyer, Sahayak and Admin screens.
+4. Switch between **বাংলা** and **English** from the top bar.
 
-Prices, buyers, providers, facilities, Admin metrics and offline weather are local illustrative records, not live market data. Buyer recommendations use a simple local rule, and the dashboard does not have completed buyer-order or payment data; order placement, pickup and payment recording are not implemented, so order-time PIN confirmation is not available yet. Buyer payment-history summaries and reference photos are not independently verified. Uploaded offer photos are stored in this browser only. Buyer scores, price-review flags and receipt extraction use fixed examples; the app does not run live matching, anomaly analysis, receipt parsing or a trained AI model. Receipt review supports one supplied sample only. Forecasts, comparisons and prices do not guarantee a sale or profit. The voice assistant transcribes speech only in supported browsers, and the browser's speech service may process audio externally; FarmMarket does not save audio or transcripts.
+## Tech stack
 
-## Project structure
+| Layer | Now (Round 1 mockup) | Planned (build phase) |
+| --- | --- | --- |
+| Frontend | React 18, Vite, Lucide React | Same, as a PWA |
+| Backend | None (browser `localStorage`) | Python FastAPI, PostgreSQL |
+| AI | Fixed illustrative examples | Price anomaly detection, two-way matching, price-range model, glut warning |
+| Hosting | Vercel | Vercel (frontend) and Render or Railway (API) |
 
-- `src/` — React application, pages, components and browser-local data workflows.
-- `src/data/seed.js` — local reference records for prices, offers and workflows.
-- `src/data/locations.json` — bilingual Bangladesh division, district and upazila reference data.
-- `src/api.js` — frontend-only state and workflow helpers; mutations persist to `localStorage`.
 
-The administrative location reference data is from [Open Admin Data's Bangladesh administrative divisions dataset](https://github.com/open-admin-data/bangladesh-administrative-divisions), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Tools and AI used
+## Limitations
 
-- **AI-assisted work:** GitHub Copilot was used to implement and review application features. Matching, price-review and receipt behavior use fixed rule-based examples, not live AI features.
-- **Application libraries:** React, React DOM and Lucide React.
-- **Build and quality tools:** Vite, `@vitejs/plugin-react`, ESLint, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `@eslint/js` and `globals`.
-- **Dataset:** Open Admin Data's Bangladesh administrative divisions dataset, used by `src/data/locations.json` (CC BY 4.0).
-- **Local reference data:** Prices, offers, weather, payment history and other market records in `src/data/seed.js` are examples, not live market data; no external market-price dataset is included.
+- This is a frontend-only prototype. Profiles, PINs and activity are stored in the browser and are not shared between devices.
+- Prices, offers, weather and metrics are illustrative examples, not live market data.
+- Voice input works only in browsers that support speech recognition.
 
-Before submission, add any other AI tools used by the team to write project code, text or data.
+## AI tools and outside services
 
-## Quality checks
+As required by rulebook 7.2:
 
-```bash
-npm test
-npm run lint
-npm run build
-```
+- **AI tools:** GitHub Copilot (code); Claude by Anthropic (planning documents, README and pitch text).
+- **Outside services:** browser Web Speech API (voice input), Google Fonts (Hind Siliguri, Plus Jakarta Sans), Vercel (hosting), GitHub Actions (build workflow).
+- **Open-source libraries:** React, React DOM, Lucide React, Vite, `@vitejs/plugin-react`, ESLint and its React plugins.
+- **Data:** [Bangladesh administrative divisions](https://github.com/open-admin-data/bangladesh-administrative-divisions) by Open Admin Data (CC BY 4.0). All market data is illustrative.
+
+## License
+
+Released under the [MIT License](LICENSE).
