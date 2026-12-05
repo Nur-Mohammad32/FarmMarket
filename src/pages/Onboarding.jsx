@@ -15,6 +15,8 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    pin: '',
+    pinConfirm: '',
     role: 'farmer',
     divisionId: '',
     districtId: '',
@@ -47,6 +49,9 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     name: 'আপনার পুরো নাম',
     phone: 'মোবাইল নম্বর',
     phoneHint: 'বাংলাদেশি নম্বর লিখুন, যেমন 01712345678। কোনো OTP পাঠানো হবে না।',
+    pin: '৪ সংখ্যার পিন',
+    pinConfirm: 'পিন নিশ্চিত করুন',
+    pinHint: 'এই পিন দিয়ে পরে এই ব্রাউজারে সাইন ইন করবেন।',
     next: 'পরবর্তী ধাপ',
     back: 'পেছনে',
     division: 'বিভাগ',
@@ -62,8 +67,8 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     otherCrop: 'অন্য ফসলের নাম',
     finish: 'প্রোফাইল তৈরি করুন',
     skip: 'এখন এড়িয়ে যান',
-    localOnly: 'তথ্য এই ব্রাউজারে · পাসওয়ার্ড বা OTP নেই',
-    security: 'আপনার তথ্য এই ব্রাউজারে সংরক্ষিত হবে। এই ফর্মে মোবাইল নম্বর যাচাই করা হয় না।',
+    localOnly: 'স্থানীয় প্রোফাইল · পিন এই ব্রাউজারে সংরক্ষিত',
+    security: 'প্রোফাইল ও পিন এই ব্রাউজারেই থাকবে। পিন কোনো সার্ভারে পাঠানো বা যাচাই করা হয় না; এটি সার্ভারভিত্তিক অ্যাকাউন্ট সুরক্ষা নয়।',
     progress: ['অ্যাকাউন্ট', 'অবস্থান', form.role === 'buyer' ? 'পছন্দ' : 'খামারের তথ্য']
   } : {
     tagline: 'From harvest to fair price',
@@ -79,6 +84,9 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     name: 'Full name',
     phone: 'Mobile number',
     phoneHint: 'Enter a Bangladesh number, e.g. 01712345678. No OTP will be sent.',
+    pin: '4-digit PIN',
+    pinConfirm: 'Confirm PIN',
+    pinHint: 'Use this PIN to sign in to this browser profile later.',
     next: 'Continue',
     back: 'Back',
     division: 'Division',
@@ -94,8 +102,8 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
     otherCrop: 'Name another crop',
     finish: 'Create my profile',
     skip: 'Skip for now',
-    localOnly: 'SAVED IN THIS BROWSER · NO PASSWORD OR OTP',
-    security: 'Your details are saved in this browser. This form does not verify your mobile number.',
+    localOnly: 'LOCAL PROFILE · PIN STORED IN THIS BROWSER',
+    security: 'Your profile and PIN stay in this browser. The PIN is not sent to or verified by a server; this is not server-based account security.',
     progress: ['Account', 'Location', form.role === 'buyer' ? 'Preferences' : 'Farm profile']
   }, [bn, form.role]);
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -166,6 +174,8 @@ export default function Onboarding({ language, setLanguage, onComplete }) {
           </div></fieldset>
           <Field label={labels.name} required><Input autoComplete="name" autoFocus required maxLength={100} value={form.name} onChange={(event) => set('name', event.target.value)} placeholder={bn ? 'আপনার নাম' : 'e.g. Rahima Begum'} /></Field>
           <Field label={labels.phone} required hint={labels.phoneHint}><Input type="tel" inputMode="tel" autoComplete="tel" required pattern="(?:[+]?8801[3-9][0-9]{8}|01[3-9][0-9]{8})" value={form.phone} onChange={(event) => set('phone', event.target.value)} placeholder="01712345678" /></Field>
+          <Field label={labels.pin} required hint={labels.pinHint}><Input type="password" inputMode="numeric" autoComplete="new-password" required pattern="[0-9]{4}" maxLength={4} value={form.pin} onChange={(event) => set('pin', event.target.value)} /></Field>
+          <Field label={labels.pinConfirm} required><Input type="password" inputMode="numeric" autoComplete="new-password" required pattern="[0-9]{4}" maxLength={4} value={form.pinConfirm} onChange={(event) => set('pinConfirm', event.target.value)} /></Field>
           <Button type="submit" className="full-width" icon={ArrowRight}>{labels.next}</Button>
         </form>}
 

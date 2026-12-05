@@ -169,7 +169,7 @@ export function createSeed() {
         minQuantityKg: 200, maxQuantityKg: 600, pricePerKg: 30,
         collectionLocation: 'Buyer depot, Jashore', transportBy: 'farmer', distanceKm: 12,
         paymentMethod: 'Mobile money', paymentTimeline: 'Same day after delivery',
-        validUntil: day(2), conditions: 'Maximum 5% surface damage. Crates supplied; packaging charged at cost.',
+        validUntil: day(2), conditions: 'Maximum 5% surface damage. Packaging charged at cost.',
         status: 'active', verified: true, createdAt: hoursAgo(4),
         match: { score: 100, reasons: ['Buys Tomato', 'Matches Hybrid variety', 'Accepts grade A', 'Your quantity meets the minimum lot', 'Collection within 12 km', 'Offer validity covers your harvest date'] },
         paymentReliability: { paidOnTime: 12, totalSales: 12, latePayments: 0 },

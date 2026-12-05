@@ -2,6 +2,7 @@ import { createSeed, DEMO_RECEIPT_RESULT, DEMO_RECEIPT_TEXT } from './data/seed.
 import { createId } from './utils.js';
 
 const STORAGE_KEY = 'farmmarket-workspace-v1';
+const PIN_ITERATIONS = 120000;
 let database;
 
 const number = (value, fallback = 0) => {
@@ -14,6 +15,45 @@ const today = () => new Date().toISOString().slice(0, 10);
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const perKg = (price) => number(price.price) / (price.unit === 'maund' ? 40 : 1);
 const NO_DEMO_MATCH = { score: 0, reasons: ['No illustrative match score is available for this offer.'] };
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(value) {
+  if (typeof value !== 'string' || !/^(?:[0-9a-f]{2})+$/i.test(value)) throw new Error('Saved PIN data is invalid.');
+  return new Uint8Array(value.match(/.{2}/g).map((byte) => Number.parseInt(byte, 16)));
+}
+
+async function derivePinHash(pin, salt = null) {
+  if (!globalThis.crypto?.subtle || !globalThis.crypto.getRandomValues) {
+    throw new Error('Secure PIN storage is unavailable in this browser.');
+  }
+  const saltBytes = salt || globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const key = await globalThis.crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await globalThis.crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: saltBytes, iterations: PIN_ITERATIONS, hash: 'SHA-256' },
+    key,
+    256
+  );
+  return { salt: bytesToHex(saltBytes), hash: bytesToHex(new Uint8Array(bits)) };
+}
+
+function pinsMatch(first, second) {
+  if (first.length !== second.length) return false;
+  let difference = 0;
+  for (let index = 0; index < first.length; index += 1) difference |= first.charCodeAt(index) ^ second.charCodeAt(index);
+  return difference === 0;
+}
+
+function validatePin(pin, confirmation) {
+  if (!/^\d{4}$/.test(String(pin || ''))) throw new Error('Enter a 4-digit PIN.');
+  if (pin !== confirmation) throw new Error('PINs do not match.');
+}
+
+function normalizePhone(phone) {
+  return clean(phone, 40).replace(/[\s()-]/g, '').replace(/^\+?880(?=1)/, '0');
+}
 
 function normalizeStoredCopy(db) {
   if (!['farmer', 'buyer', 'sahayak', 'admin'].includes(db.role)) db.role = 'farmer';
@@ -58,6 +98,11 @@ function normalizeStoredCopy(db) {
       'Example brand': 'Standard',
       'Example hybrid': 'Hybrid',
       'Diamant example': 'Diamant'
+    });
+  }
+  for (const offer of db.offers || []) {
+    offer.conditions = replace(offer.conditions, {
+      'Maximum 5% surface damage. Crates supplied; packaging charged at cost.': 'Maximum 5% surface damage. Packaging charged at cost.'
     });
   }
   for (const sale of db.sales || []) {
@@ -160,8 +205,11 @@ function compareForListing(listing) {
 function bootstrap() {
   const db = getDatabase();
   const primaryListing = db.listings[0];
+  const { auth, ...publicData } = db;
   return clone({
-    ...db,
+    ...publicData,
+    hasPin: Boolean(auth?.pinHash),
+    authenticated: Boolean(auth?.authenticated),
     matches: Object.fromEntries(db.offers.map((offer) => [offer.id, offer.match || NO_DEMO_MATCH])),
     comparison: compareForListing(primaryListing)
   });
@@ -395,17 +443,19 @@ function extract(textValue) {
   return clone(DEMO_RECEIPT_RESULT);
 }
 
-function register(profile) {
+async function register(profile) {
   const name = clean(profile.name, 100);
   const phone = clean(profile.phone, 40);
-  const normalizedPhone = phone.replace(/[\s()-]/g, '');
+  const normalizedPhone = normalizePhone(phone);
   if (!name) throw new Error('Enter your name.');
   if (!/^(?:\+?8801[3-9]\d{8}|01[3-9]\d{8})$/.test(normalizedPhone)) {
     throw new Error('Enter a valid Bangladesh mobile number, such as 01712345678.');
   }
+  validatePin(profile.pin, profile.pinConfirm);
   if (!profile.division || !profile.district || !profile.upazila || !clean(profile.village, 100)) {
     throw new Error('Choose your division, district and upazila, then enter your village or area.');
   }
+  const pinCredential = await derivePinHash(profile.pin);
   const db = getDatabase();
   const address = [profile.village, profile.union, profile.upazila, profile.district, profile.division].filter(Boolean);
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -433,8 +483,38 @@ function register(profile) {
     mainCrops: Array.isArray(profile.mainCrops) ? profile.mainCrops.map((crop) => clean(crop, 40)).filter(Boolean) : [],
     onboardingComplete: true
   };
+  db.auth = { phone: normalizedPhone, pinSalt: pinCredential.salt, pinHash: pinCredential.hash, authenticated: true };
   db.role = profile.role === 'buyer' ? 'buyer' : 'farmer';
   personalizeDemoData(db);
+  saveDatabase();
+  return bootstrap();
+}
+
+async function login(phone, pin) {
+  const db = getDatabase();
+  const auth = db.auth;
+  if (!/^\d{4}$/.test(String(pin || '')) || !auth?.pinHash || auth.phone !== normalizePhone(phone)) {
+    throw new Error('Mobile number or PIN is incorrect.');
+  }
+  const candidate = await derivePinHash(pin, hexToBytes(auth.pinSalt));
+  if (!pinsMatch(candidate.hash, auth.pinHash)) throw new Error('Mobile number or PIN is incorrect.');
+  auth.authenticated = true;
+  saveDatabase();
+  return bootstrap();
+}
+
+async function setPin(pin, confirmation) {
+  const db = getDatabase();
+  if (!db.farmer.onboardingComplete) throw new Error('Your profile is not ready to set a PIN.');
+  if (db.auth?.pinHash) throw new Error('Your PIN is already set.');
+  validatePin(pin, confirmation);
+  const credential = await derivePinHash(pin);
+  db.auth = {
+    phone: normalizePhone(db.farmer.phone),
+    pinSalt: credential.salt,
+    pinHash: credential.hash,
+    authenticated: true
+  };
   saveDatabase();
   return bootstrap();
 }
@@ -442,6 +522,8 @@ function register(profile) {
 export const api = {
   bootstrap: async () => bootstrap(),
   register: async (profile) => register(profile),
+  login: async (phone, pin) => login(phone, pin),
+  setPin: async (pin, confirmation) => setPin(pin, confirmation),
   setRole: async (role) => {
     if (!['farmer', 'buyer', 'sahayak', 'admin'].includes(role)) throw new Error('Choose a valid demo role.');
     const db = getDatabase();
@@ -536,12 +618,21 @@ export const api = {
   },
   extract: async (text) => extract(text),
   exportSales,
+  logout: async () => {
+    const db = getDatabase();
+    if (db.auth) db.auth.authenticated = false;
+    saveDatabase();
+    return bootstrap();
+  },
   reset: async () => {
-    const farmer = clone(getDatabase().farmer);
-    const role = getDatabase().role;
+    const current = getDatabase();
+    const farmer = clone(current.farmer);
+    const role = current.role;
+    const auth = current.auth ? clone(current.auth) : null;
     database = createSeed();
     database.farmer = farmer;
     database.role = role;
+    if (auth) database.auth = auth;
     personalizeDemoData(database);
     saveDatabase();
     return { ok: true };

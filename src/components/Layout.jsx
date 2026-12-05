@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, CircleHelp, Handshake, House, Languages, LayoutDashboard, Leaf, Menu, Mic, ReceiptText, Search, ShoppingBasket, Sprout, UserRoundCog, UserRoundPlus, X } from 'lucide-react';
+import { Bell, ChevronDown, CircleHelp, Handshake, House, Languages, LayoutDashboard, Leaf, LogOut, Menu, Mic, ReceiptText, Search, ShoppingBasket, Sprout, UserRoundCog, UserRoundPlus, X } from 'lucide-react';
 import { useApp } from '../context';
 import { Avatar, Badge, Button, Notice } from './UI';
 import { localizeMessage } from '../utils';
@@ -34,8 +34,19 @@ function roleNavigation(role) {
 }
 
 export function Sidebar() {
-  const { page, navigate, language, data } = useApp();
+  const { page, navigate, language, data, logout } = useApp();
   const items = roleNavigation(data.role);
+  const handleLogout = async () => {
+    const confirmed = window.confirm(language === 'bn'
+      ? 'লগ আউট করবেন? আপনার প্রোফাইল ও কার্যকলাপ সংরক্ষিত থাকবে। আবার প্রবেশ করতে পিন লাগবে।'
+      : 'Log out? Your profile and activity will stay saved. You’ll need your PIN to sign in again.');
+    if (!confirmed) return;
+    try {
+      await logout();
+    } catch (error) {
+      window.alert(language === 'bn' ? `লগ আউট করা যায়নি: ${error.message}` : `Could not log out: ${error.message}`);
+    }
+  };
   return <aside className="sidebar">
     <div className="sidebar-logo"><Logo /></div>
     <nav className="side-nav" aria-label={language === 'bn' ? 'প্রধান নেভিগেশন' : 'Main navigation'}>
@@ -46,6 +57,8 @@ export function Sidebar() {
     </nav>
     <div className="sidebar-bottom">
       <div className="farmer-mini"><Avatar>{data.farmer.avatar}</Avatar><div><strong>{language === 'bn' ? data.farmer.nameBn : data.farmer.name}</strong><span>{data.farmer.village}, {language === 'bn' ? data.farmer.locationBn : data.farmer.location}</span></div></div>
+      <button className="sidebar-help" onClick={() => navigate('help')}><CircleHelp size={16} />{language === 'bn' ? 'সহায়তা ও তথ্য' : 'Help & information'}</button>
+      <button className="sidebar-logout" onClick={handleLogout}><LogOut size={16} />{language === 'bn' ? 'লগ আউট' : 'Log out'}</button>
     </div>
   </aside>;
 }
@@ -67,7 +80,6 @@ export function Topbar({ onMenu }) {
         <button className="icon-btn notification-btn" onClick={() => setNotifications(!notifications)} aria-label={language === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}><Bell size={18} />{unread > 0 && <i>{unread}</i>}</button>
         {notifications && <div className="notification-popover"><div className="popover-title"><strong>{language === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}</strong><Badge tone="green">{language === 'bn' ? `${unread.toLocaleString('bn-BD')}টি নতুন` : `${unread} new`}</Badge></div>{data.notifications.slice(0, 4).map((note) => <button key={note.id} onClick={() => { setNotifications(false); navigate(note.type === 'offer' ? 'buyers' : note.type === 'weather' ? 'planner' : 'groups'); }}><span className={`note-icon note-${note.type}`}>{note.type === 'offer' ? '🤝' : note.type === 'weather' ? '🌦️' : '👥'}</span><span><strong>{language === 'bn' ? note.titleBn || localizeMessage(language, note.title) : note.title}</strong><small>{language === 'bn' ? note.bodyBn || localizeMessage(language, note.body) : note.body}</small></span>{!note.read && <i />}</button>)}</div>}
       </div>
-      <button className="topbar-avatar" onClick={() => navigate('help')} aria-label={language === 'bn' ? 'প্রোফাইল ও সাহায্য' : 'Profile and help'}><Avatar>{data.farmer.avatar}</Avatar><ChevronDown size={14} /></button>
     </div>
     <div className="location-chip"><span className="location-icon">⌖</span><div><small>{language === 'bn' ? 'আমার অবস্থান' : 'My location'}</small><strong>{data.farmer.village} · {language === 'bn' ? data.farmer.upazilaBn || localizeMessage(language, data.farmer.upazila) : data.farmer.upazila}, {language === 'bn' ? data.farmer.districtBn || localizeMessage(language, data.farmer.district) : data.farmer.district}</strong></div><ChevronDown size={15} /></div>
   </header>;

@@ -21,6 +21,7 @@ import Records from './pages/Records';
 import Inputs from './pages/Inputs';
 import Sahayak from './pages/Sahayak';
 import Onboarding from './pages/Onboarding';
+import Login from './pages/Login';
 import Admin from './pages/Admin';
 
 const pages = { dashboard: Dashboard, harvest: Harvest, compare: Compare, prices: Prices, buyers: Buyers, 'buyer-home': BuyerHome, 'buyer-dashboard': BuyerDashboard, 'buyer-offers': BuyerOffers, 'buyer-orders': BuyerOrders, groups: Groups, transport: Transport, planner: Planner, storage: Storage, records: Records, inputs: Inputs, sahayak: Sahayak, admin: Admin, help: HelpPage };
@@ -57,7 +58,7 @@ export default function App() {
       if (!active) return;
       setData(result);
       setLoading(false);
-      if (result.farmer.onboardingComplete) {
+      if (result.farmer.onboardingComplete && result.authenticated) {
         api.weather(result.farmer.location).then((forecast) => active && setWeather(forecast)).catch(() => {});
       }
     }).catch((err) => { if (active) { setError(err.message); setLoading(false); } });
@@ -108,13 +109,30 @@ export default function App() {
 
   const apiAction = useCallback(async (action, id, body = {}) => api.action(action, id, body), []);
   const apiReset = useCallback(async () => { await api.reset(); const next = await refresh(); const forecast = await api.weather(next.farmer.location); setWeather(forecast); }, [refresh]);
+  const logout = useCallback(async () => {
+    const next = await api.logout();
+    setData(next);
+    setWeather(null);
+    setPage('dashboard');
+    setPageParams({});
+    setModal(null);
+    setMobileOpen(false);
+    window.history.replaceState(null, '', '#dashboard');
+  }, []);
 
   const rolePage = { farmer: buyerPages.has(page) ? 'dashboard' : page, buyer: buyerPages.has(page) ? page : 'buyer-home', sahayak: 'sahayak', admin: 'admin' };
   const visiblePage = page === 'help' ? 'help' : rolePage[data?.role] || 'dashboard';
-  const context = useMemo(() => ({ data, weather, loading, page: visiblePage, pageParams, language, modal, setModal, navigate, setLanguage, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole }), [data, weather, loading, visiblePage, pageParams, language, modal, navigate, refresh, toast, apiAction, apiReset, setMobileOpen, switchRole]);
+  const context = useMemo(() => ({ data, weather, loading, page: visiblePage, pageParams, language, modal, setModal, navigate, setLanguage, refresh, toast, apiAction, apiReset, logout, setMobileOpen, switchRole }), [data, weather, loading, visiblePage, pageParams, language, modal, navigate, refresh, toast, apiAction, apiReset, logout, setMobileOpen, switchRole]);
   if (loading) return <Skeleton language={language} />;
   if (error || !data) return <div className="loading-screen" lang={language}><div className="loading-logo">F</div><h2>{language === 'bn' ? 'আপনার খামারের তথ্য লোড করা যায়নি' : 'We couldn’t load your farm data'}</h2><p>{error ? localizeMessage(language, error) : language === 'bn' ? 'অনুগ্রহ করে পৃষ্ঠাটি রিলোড করে আবার চেষ্টা করুন।' : 'Please reload and try again.'}</p><button className="btn btn-primary" onClick={() => window.location.reload()}>{language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again'}</button></div>;
   if (!data.farmer.onboardingComplete) return <Onboarding language={language} setLanguage={setLanguage} onComplete={(profile) => {
+    setData(profile);
+    const destination = profile.role === 'buyer' ? 'buyer-home' : 'dashboard';
+    setPage(destination);
+    window.history.replaceState(null, '', `#${destination}`);
+    api.weather(profile.farmer.location).then(setWeather).catch((err) => setError(err.message));
+  }} />;
+  if (!data.authenticated) return <Login language={language} setLanguage={setLanguage} farmer={data.farmer} needsPinSetup={!data.hasPin} onComplete={(profile) => {
     setData(profile);
     const destination = profile.role === 'buyer' ? 'buyer-home' : 'dashboard';
     setPage(destination);

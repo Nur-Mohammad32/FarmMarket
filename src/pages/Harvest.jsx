@@ -1,6 +1,6 @@
-import { Plus, MapPin, CalendarDays, Package, Sprout, Pencil, Trash2, Scale, Handshake, MoreHorizontal, CheckCircle2 } from 'lucide-react';
+import { Plus, MapPin, CalendarDays, Package, Sprout, Pencil, Trash2, Scale, Handshake, MoreHorizontal } from 'lucide-react';
 import { useApp } from '../context';
-import { Badge, Button, Card, Empty, Notice, PageHeader, Progress, SectionTitle } from '../components/UI';
+import { Badge, Button, Card, Empty, PageHeader, Progress } from '../components/UI';
 import GlutBanner from '../components/GlutBanner';
 import { api } from '../api';
 import { cropEmoji, daysUntil, kg, localizeMessage, shortDate, statusLabel } from '../utils';
@@ -30,18 +30,6 @@ const bnCopy = {
   'Relevance does not guarantee purchase': 'প্রাসঙ্গিকতা কেনার নিশ্চয়তা নয়',
   Edit: 'সম্পাদনা',
   'Compare options': 'বিকল্প তুলনা করুন',
-  'Before collection': 'ফসল সংগ্রহের আগে',
-  'A simple readiness checklist': 'প্রস্তুতির সহজ তালিকা',
-  'Confirm crop condition': 'ফসলের অবস্থা নিশ্চিত করুন',
-  'Update grade or quantity if anything changes.': 'কোনো পরিবর্তন হলে গ্রেড বা পরিমাণ হালনাগাদ করুন।',
-  'Compare net proceeds': 'নিট প্রাপ্তি তুলনা করুন',
-  'Include transport, fees and packaging.': 'পরিবহন, ফি ও প্যাকেজিংয়ের খরচ ধরুন।',
-  'Review exact buyer terms': 'ক্রেতার সুনির্দিষ্ট শর্ত পর্যালোচনা করুন',
-  'Check quality, deductions and payment time.': 'মান, কর্তন ও পরিশোধের সময় যাচাই করুন।',
-  'Confirm collection plan': 'সংগ্রহের পরিকল্পনা নিশ্চিত করুন',
-  'Recheck weather and transport before harvest.': 'ফসল সংগ্রহের আগে আবহাওয়া ও পরিবহন আবার যাচাই করুন।',
-  'You stay in control': 'সিদ্ধান্ত আপনার হাতেই',
-  'The app never forces a sale or harvest. An accepted offer is only an agreement until both parties confirm the final transaction.': 'ফার্মমার্কেট কখনো বিক্রি বা ফসল সংগ্রহে বাধ্য করে না। উভয় পক্ষ চূড়ান্ত লেনদেন নিশ্চিত না করা পর্যন্ত গৃহীত প্রস্তাবটি কেবল একটি সমঝোতা।',
   Delete: 'মুছে ফেলুন',
   Upcoming: 'আসন্ন',
   Available: 'প্রাপ্য',
@@ -85,7 +73,6 @@ export default function Harvest() {
             <div className="listing-actions"><Button variant="secondary" icon={Pencil} onClick={() => setModal({ type: 'listing', listing })}>{t('Edit')}</Button><Button icon={Scale} onClick={() => navigate('compare', { listingId: listing.id })}>{t('Compare options')}</Button><button className="delete-btn" onClick={() => remove(listing)} aria-label={bn ? `${listing.crop} তালিকা মুছে ফেলুন` : `Delete ${listing.crop}`} title={t('Delete')}><Trash2 size={17} /></button></div>
           </Card>;
         })}</div>
-        <aside className="listing-sidebar"><Card className="next-steps"><SectionTitle title={t('Before collection')} subtitle={t('A simple readiness checklist')} /><ul><li><CheckCircle2 size={18} /><div><strong>{t('Confirm crop condition')}</strong><span>{t('Update grade or quantity if anything changes.')}</span></div></li><li><span className="step-number">2</span><div><strong>{t('Compare net proceeds')}</strong><span>{t('Include transport, fees and packaging.')}</span></div></li><li><span className="step-number">3</span><div><strong>{t('Review exact buyer terms')}</strong><span>{t('Check quality, deductions and payment time.')}</span></div></li><li><span className="step-number">4</span><div><strong>{t('Confirm collection plan')}</strong><span>{t('Recheck weather and transport before harvest.')}</span></div></li></ul></Card><Notice title={t('You stay in control')}>{t('The app never forces a sale or harvest. An accepted offer is only an agreement until both parties confirm the final transaction.')}</Notice></aside>
       </div>}
     </div>
   );

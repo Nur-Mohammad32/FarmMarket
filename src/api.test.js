@@ -13,7 +13,9 @@ const { api } = await import('./api.js');
 
 test('prototype validation messages support Bangla and English', async () => {
   const message = 'Crop, market and a positive price are required.';
-  assert.equal((await api.bootstrap()).role, 'farmer');
+  const profile = await api.bootstrap();
+  assert.equal(profile.role, 'farmer');
+  assert.equal(profile.offers.some((offer) => offer.conditions.includes('Crates supplied')), false);
   assert.equal(localizeMessage('bn', message), 'ফসল, বাজার ও শূন্যের বেশি দাম দিতে হবে।');
   assert.equal(localizeMessage('en', message), message);
 });
@@ -110,6 +112,8 @@ test('farmer profile and local demo workflows persist in browser storage', async
   const profile = await api.register({
     name: 'Samira Akter',
     phone: '01712345678',
+    pin: '2580',
+    pinConfirm: '2580',
     division: 'Dhaka',
     divisionBn: 'ঢাকা',
     district: 'Gazipur',
@@ -129,6 +133,9 @@ test('farmer profile and local demo workflows persist in browser storage', async
   assert.equal(profile.farmer.location, 'Kaliakair');
   assert.equal(profile.farmer.locationLabel, 'Boroibari, Madhyapara, Kaliakair, Gazipur, Dhaka');
   assert.equal(profile.farmer.onboardingComplete, true);
+  assert.equal(profile.hasPin, true);
+  assert.equal(profile.authenticated, true);
+  assert.equal('auth' in profile, false);
   assert.deepEqual(profile.farmer.mainCrops, ['Rice', 'Tomato']);
 
   const created = await api.create('listings', {
@@ -139,11 +146,23 @@ test('farmer profile and local demo workflows persist in browser storage', async
   const saved = JSON.parse(storage.get('farmmarket-workspace-v1'));
   assert.equal(saved.listings[0].id, created.id);
   assert.equal(saved.listings[0].location, 'Kaliakair');
+  assert.equal('pin' in saved.farmer, false);
+  assert.notEqual(saved.auth.pinHash, '2580');
+  assert.match(saved.auth.pinHash, /^[0-9a-f]{64}$/);
 
   await api.reset();
   const afterReset = await api.bootstrap();
   assert.equal(afterReset.farmer.name, 'Samira Akter');
   assert.equal(afterReset.listings.some((listing) => listing.id === created.id), false);
+
+  await api.logout();
+  const loggedOut = await api.bootstrap();
+  assert.equal(loggedOut.farmer.name, 'Samira Akter');
+  assert.equal(loggedOut.farmer.onboardingComplete, true);
+  assert.equal(loggedOut.authenticated, false);
+  await assert.rejects(api.login('01712345678', '0000'), /Mobile number or PIN is incorrect/);
+  const loggedIn = await api.login('+8801712345678', '2580');
+  assert.equal(loggedIn.authenticated, true);
 });
 
 test('profile creation rejects invalid Bangladesh mobile numbers', async () => {
@@ -157,6 +176,17 @@ test('profile creation rejects invalid Bangladesh mobile numbers', async () => {
       village: 'Boroibari'
     }),
     /valid Bangladesh mobile number/
+  );
+});
+
+test('registration rejects mismatched or invalid PINs', async () => {
+  await assert.rejects(
+    api.register({ name: 'Samira Akter', phone: '01712345678', pin: '1234', pinConfirm: '4321' }),
+    /PINs do not match/
+  );
+  await assert.rejects(
+    api.register({ name: 'Samira Akter', phone: '01712345678', pin: '12ab', pinConfirm: '12ab' }),
+    /4-digit PIN/
   );
 });
 
@@ -201,6 +231,8 @@ test('buyer profiles persist their role and can create and withdraw listing-spec
     role: 'buyer',
     name: 'Local Buyer',
     phone: '01712345678',
+    pin: '1234',
+    pinConfirm: '1234',
     division: 'Dhaka',
     district: 'Dhaka',
     upazila: 'Dhamrai',
