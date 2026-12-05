@@ -58,20 +58,11 @@ Buyers pay a crop-based service fee only when a sale is completed: 1% for low-va
 
 ## Tech stack
 
-| Layer | Now (Round 1 mockup) | Planned (build phase) |
-| --- | --- | --- |
-| Frontend | React 18, Vite, Lucide React | Same, as a PWA |
-| Backend | None (browser `localStorage`) | Python FastAPI, PostgreSQL |
-| AI | Fixed illustrative examples | Price anomaly detection, two-way matching, price-range model, glut warning |
-| Hosting | Vercel | Vercel (frontend) and Render or Railway (API) |
-
-
-
-## Limitations
-
-- This is a frontend-only prototype. Profiles, PINs and activity are stored in the browser and are not shared between devices.
-- Prices, offers, weather and metrics are illustrative examples, not live market data.
-- Voice input works only in browsers that support speech recognition.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, Vite, Lucide React |
+| Data | Browser `localStorage` (no backend in Round 1) |
+| Hosting | Vercel |
 
 ## AI tools and outside services
 
